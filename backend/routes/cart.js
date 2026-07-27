@@ -2,29 +2,32 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 
-// Get Cart model
-let Cart;
+// Import memory storage
+const { cartOperations } = require('../config/memoryStorage');
 
-// Load model dynamically
-const loadModel = () => {
-  if (!Cart) {
-    const CartModel = require('../models/Cart');
-    const { sequelize } = require('../server');
-    Cart = CartModel(sequelize);
+// Get Cart model - use memory storage directly
+const getCartModel = () => {
+  try {
+    const { Cart } = require('../server');
+    if (Cart && typeof Cart.findOne === 'function') {
+      return Cart;
+    }
+  } catch (e) {
+    // Fall through to memory storage
   }
+  return cartOperations;
 };
 
 // Get user cart
 router.get('/', async (req, res) => {
   try {
-    // Get user from token
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
     
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    loadModel();
+    const Cart = getCartModel();
     
     let cart = await Cart.findOne({ where: { user_id: decoded.id } });
     if (!cart) {
@@ -43,14 +46,13 @@ router.put('/update', async (req, res) => {
   try {
     const { items } = req.body;
     
-    // Get user from token
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
     
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    loadModel();
+    const Cart = getCartModel();
     
     let cart = await Cart.findOne({ where: { user_id: decoded.id } });
     if (!cart) {
@@ -71,21 +73,19 @@ router.post('/add', async (req, res) => {
   try {
     const { product, quantity } = req.body;
     
-    // Get user from token
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
     
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    loadModel();
+    const Cart = getCartModel();
     
     let cart = await Cart.findOne({ where: { user_id: decoded.id } });
     if (!cart) {
       cart = await Cart.create({ user_id: decoded.id, items: [] });
     }
     
-    // Add item to cart
     const items = cart.items || [];
     const existingItem = items.find(item => item.id === product.id);
     
@@ -109,21 +109,19 @@ router.delete('/remove/:productId', async (req, res) => {
   try {
     const { productId } = req.params;
     
-    // Get user from token
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
     
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    loadModel();
+    const Cart = getCartModel();
     
     let cart = await Cart.findOne({ where: { user_id: decoded.id } });
     if (!cart) {
       return res.status(404).json({ error: 'Cart not found' });
     }
     
-    // Remove item from cart
     const items = cart.items || [];
     const filteredItems = items.filter(item => item.id != productId);
     await cart.update({ items: filteredItems });
@@ -138,21 +136,19 @@ router.delete('/remove/:productId', async (req, res) => {
 // Clear cart
 router.delete('/clear', async (req, res) => {
   try {
-    // Get user from token
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
     
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    loadModel();
+    const Cart = getCartModel();
     
     let cart = await Cart.findOne({ where: { user_id: decoded.id } });
     if (!cart) {
       return res.status(404).json({ error: 'Cart not found' });
     }
     
-    // Clear cart
     await cart.update({ items: [] });
     
     res.json(cart);

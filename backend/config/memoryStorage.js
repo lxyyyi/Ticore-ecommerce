@@ -7,7 +7,7 @@ let products = [
     id: 1,
     name: '50OZ MEDITERRANEAN WINE CHILLER',
     price: 39.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20mediterranean%20style%20retro%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=1',
     series: 'mediterranean',
     capacity: '50oz',
     category: 'wine-chiller',
@@ -18,7 +18,7 @@ let products = [
     id: 2,
     name: '24OZ MEDITERRANEAN STYLE BOTTLE',
     price: 32.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%20mediterranean%20style%20retro%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=2',
     series: 'mediterranean',
     capacity: '24oz',
     category: 'bottle',
@@ -29,7 +29,7 @@ let products = [
     id: 3,
     name: '16OZ MEDITERRANEAN STYLE BOTTLE',
     price: 26.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2016oz%20mediterranean%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=3',
     series: 'mediterranean',
     capacity: '16oz',
     category: 'bottle',
@@ -40,7 +40,7 @@ let products = [
     id: 4,
     name: '10OZ MEDITERRANEAN STYLE TUMBLER',
     price: 19.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20mediterranean%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=4',
     series: 'mediterranean',
     capacity: '10oz',
     category: 'tumbler',
@@ -51,7 +51,7 @@ let products = [
     id: 5,
     name: '6OZ MEDITERRANEAN STYLE TUMBLER',
     price: 17.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20mediterranean%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=5',
     series: 'mediterranean',
     capacity: '6oz',
     category: 'tumbler',
@@ -62,7 +62,7 @@ let products = [
     id: 6,
     name: '20OZ MEDITERRANEAN STYLE BOTTLE',
     price: 29.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20mediterranean%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=6',
     series: 'mediterranean',
     capacity: '20oz',
     category: 'bottle',
@@ -75,7 +75,7 @@ let products = [
     id: 7,
     name: '50OZ ASHSTONE WINE CHILLER',
     price: 39.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20ashstone%20style%20modern%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=7',
     series: 'ashstone',
     capacity: '50oz',
     category: 'wine-chiller',
@@ -86,7 +86,7 @@ let products = [
     id: 8,
     name: '24OZ ASHSTONE FLIP LID BOTTLE',
     price: 32.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20ashstone%20style%20flip%20lid&image_size=square',
+    image: 'https://picsum.photos/400/400?random=8',
     series: 'ashstone',
     capacity: '24oz',
     category: 'bottle',
@@ -97,7 +97,7 @@ let products = [
     id: 9,
     name: '16OZ ASHSTONE TUMBLER',
     price: 23.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20ashstone%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=9',
     series: 'ashstone',
     capacity: '16oz',
     category: 'tumbler',
@@ -108,7 +108,7 @@ let products = [
     id: 10,
     name: '10OZ ASHSTONE TUMBLER',
     price: 19.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20ashstone%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=10',
     series: 'ashstone',
     capacity: '10oz',
     category: 'tumbler',
@@ -119,7 +119,7 @@ let products = [
     id: 11,
     name: '20OZ ASHSTONE BOTTLE',
     price: 28.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20ashstone%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=11',
     series: 'ashstone',
     capacity: '20oz',
     category: 'bottle',
@@ -130,7 +130,7 @@ let products = [
     id: 12,
     name: '6OZ ASHSTONE TUMBLER',
     price: 16.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20ashstone%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=12',
     series: 'ashstone',
     capacity: '6oz',
     category: 'tumbler',
@@ -143,7 +143,7 @@ let products = [
     id: 13,
     name: '50OZ BAROQUE WINE CHILLER',
     price: 42.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=13',
     series: 'baroque',
     capacity: '50oz',
     category: 'wine-chiller',
@@ -154,7 +154,7 @@ let products = [
     id: 14,
     name: '20OZ BAROQUE STYLE BOTTLE',
     price: 29.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=14',
     series: 'baroque',
     capacity: '20oz',
     category: 'bottle',
@@ -165,7 +165,7 @@ let products = [
     id: 15,
     name: '16OZ BAROQUE STYLE TUMBLER',
     price: 25.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=15',
     series: 'baroque',
     capacity: '16oz',
     category: 'tumbler',
@@ -176,7 +176,7 @@ let products = [
     id: 16,
     name: '6OZ BAROQUE STYLE TUMBLER',
     price: 17.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=16',
     series: 'baroque',
     capacity: '6oz',
     category: 'tumbler',
@@ -187,7 +187,7 @@ let products = [
     id: 17,
     name: '24OZ BAROQUE STYLE BOTTLE',
     price: 34.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=17',
     series: 'baroque',
     capacity: '24oz',
     category: 'bottle',
@@ -198,7 +198,7 @@ let products = [
     id: 18,
     name: '10OZ BAROQUE STYLE TUMBLER',
     price: 21.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20baroque%20style%20elegant%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=18',
     series: 'baroque',
     capacity: '10oz',
     category: 'tumbler',
@@ -211,7 +211,7 @@ let products = [
     id: 19,
     name: '50OZ SPLASH PARTY WINE CHILLER',
     price: 41.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=19',
     series: 'splash-party',
     capacity: '50oz',
     category: 'wine-chiller',
@@ -222,7 +222,7 @@ let products = [
     id: 20,
     name: '24OZ SPLASH PARTY BOTTLE',
     price: 33.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=20',
     series: 'splash-party',
     capacity: '24oz',
     category: 'bottle',
@@ -233,7 +233,7 @@ let products = [
     id: 21,
     name: '16OZ SPLASH PARTY TUMBLER',
     price: 24.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=21',
     series: 'splash-party',
     capacity: '16oz',
     category: 'tumbler',
@@ -244,7 +244,7 @@ let products = [
     id: 22,
     name: '20OZ SPLASH PARTY BOTTLE',
     price: 30.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=22',
     series: 'splash-party',
     capacity: '20oz',
     category: 'bottle',
@@ -255,7 +255,7 @@ let products = [
     id: 23,
     name: '10OZ SPLASH PARTY TUMBLER',
     price: 20.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=23',
     series: 'splash-party',
     capacity: '10oz',
     category: 'tumbler',
@@ -266,7 +266,7 @@ let products = [
     id: 24,
     name: '6OZ SPLASH PARTY TUMBLER',
     price: 18.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20splash%20party%20colorful%20design&image_size=square',
+    image: 'https://picsum.photos/400/400?random=24',
     series: 'splash-party',
     capacity: '6oz',
     category: 'tumbler',
@@ -279,7 +279,7 @@ let products = [
     id: 25,
     name: '24OZ CLASSIC STYLE BOTTLE',
     price: 31.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20classic%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=25',
     series: 'classic',
     capacity: '24oz',
     category: 'bottle',
@@ -290,7 +290,7 @@ let products = [
     id: 26,
     name: '16OZ CLASSIC STYLE TUMBLER',
     price: 22.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20classic%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=26',
     series: 'classic',
     capacity: '16oz',
     category: 'tumbler',
@@ -301,7 +301,7 @@ let products = [
     id: 27,
     name: '20OZ SPORT STYLE BOTTLE',
     price: 28.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20sport%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=27',
     series: 'sport',
     capacity: '20oz',
     category: 'bottle',
@@ -312,7 +312,7 @@ let products = [
     id: 28,
     name: '10OZ SPORT STYLE TUMBLER',
     price: 19.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20sport%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=28',
     series: 'sport',
     capacity: '10oz',
     category: 'tumbler',
@@ -323,7 +323,7 @@ let products = [
     id: 29,
     name: '50OZ CLASSIC WINE CHILLER',
     price: 38.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20classic%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=29',
     series: 'classic',
     capacity: '50oz',
     category: 'wine-chiller',
@@ -334,7 +334,7 @@ let products = [
     id: 30,
     name: '6OZ CLASSIC STYLE TUMBLER',
     price: 16.99,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20classic%20style&image_size=square',
+    image: 'https://picsum.photos/400/400?random=30',
     series: 'classic',
     capacity: '6oz',
     category: 'tumbler',
@@ -363,15 +363,32 @@ let carts = [];
 
 // 产品相关操作
 const productOperations = {
-  findAll: (where = {}) => {
-    return Promise.resolve(products.filter(product => {
+  findAll: (options = {}) => {
+    const where = options.where || {};
+    let filtered = products.filter(product => {
       for (const key in where) {
         if (product[key] !== where[key]) {
           return false;
         }
       }
       return true;
-    }));
+    });
+    
+    if (options.order) {
+      for (const [field, direction] of options.order) {
+        filtered.sort((a, b) => {
+          if (a[field] < b[field]) return direction === 'ASC' ? -1 : 1;
+          if (a[field] > b[field]) return direction === 'ASC' ? 1 : -1;
+          return 0;
+        });
+      }
+    }
+    
+    if (options.limit) {
+      filtered = filtered.slice(0, options.limit);
+    }
+    
+    return Promise.resolve(filtered);
   },
   findByPk: (id) => {
     const product = products.find(p => p.id === parseInt(id));
@@ -405,7 +422,8 @@ const productOperations = {
 
 // 用户相关操作
 const userOperations = {
-  findOne: (where = {}) => {
+  findOne: (options = {}) => {
+    const where = options.where || options;
     const user = users.find(user => {
       for (const key in where) {
         if (user[key] !== where[key]) {
@@ -449,7 +467,8 @@ const orderOperations = {
     orders.push(newOrder);
     return Promise.resolve(newOrder);
   },
-  findAll: (where = {}) => {
+  findAll: (options = {}) => {
+    const where = options.where || {};
     return Promise.resolve(orders.filter(order => {
       for (const key in where) {
         if (order[key] !== where[key]) {
@@ -475,7 +494,8 @@ const orderOperations = {
 
 // 购物车相关操作
 const cartOperations = {
-  findOne: (where = {}) => {
+  findOne: (options = {}) => {
+    const where = options.where || options;
     const cart = carts.find(cart => {
       for (const key in where) {
         if (cart[key] !== where[key]) {

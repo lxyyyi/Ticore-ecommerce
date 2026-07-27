@@ -1,22 +1,26 @@
 const express = require('express');
 const router = express.Router();
 
-// Get Product model
-let Product;
+// Import memory storage
+const { productOperations } = require('../config/memoryStorage');
 
-// Load model dynamically
-const loadModel = () => {
-  if (!Product) {
-    const ProductModel = require('../models/Product');
-    const { sequelize } = require('../server');
-    Product = ProductModel(sequelize);
+// Get Product model - use memory storage directly
+const getProductModel = () => {
+  try {
+    const { Product } = require('../server');
+    if (Product && typeof Product.findAll === 'function') {
+      return Product;
+    }
+  } catch (e) {
+    // Fall through to memory storage
   }
+  return productOperations;
 };
 
 // Get all products
 router.get('/', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const { series, capacity, category } = req.query;
     const where = {};
     
@@ -35,7 +39,7 @@ router.get('/', async (req, res) => {
 // Get new arrivals
 router.get('/new-arrivals', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const products = await Product.findAll({
       order: [['id', 'DESC']],
       limit: 12
@@ -50,7 +54,7 @@ router.get('/new-arrivals', async (req, res) => {
 // Get product by ID
 router.get('/:id', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const product = await Product.findByPk(req.params.id);
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });
@@ -65,7 +69,7 @@ router.get('/:id', async (req, res) => {
 // Create product (admin only)
 router.post('/', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const product = await Product.create(req.body);
     res.status(201).json(product);
   } catch (err) {
@@ -77,7 +81,7 @@ router.post('/', async (req, res) => {
 // Update product (admin only)
 router.put('/:id', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const product = await Product.findByPk(req.params.id);
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });
@@ -93,7 +97,7 @@ router.put('/:id', async (req, res) => {
 // Delete product (admin only)
 router.delete('/:id', async (req, res) => {
   try {
-    loadModel();
+    const Product = getProductModel();
     const product = await Product.findByPk(req.params.id);
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });

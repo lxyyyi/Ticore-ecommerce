@@ -2,28 +2,30 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 
-// Get Order model
-let Order;
+// Import memory storage
+const { orderOperations } = require('../config/memoryStorage');
 
-// Load model dynamically
-const loadModel = () => {
-  if (!Order) {
-    const OrderModel = require('../models/Order');
-    const { sequelize } = require('../server');
-    Order = OrderModel(sequelize);
+// Get Order model - use memory storage directly
+const getOrderModel = () => {
+  try {
+    const { Order } = require('../server');
+    if (Order && typeof Order.create === 'function') {
+      return Order;
+    }
+  } catch (e) {
+    // Fall through to memory storage
   }
+  return orderOperations;
 };
 
 // Create order
 router.post('/', async (req, res) => {
   try {
     const { items, billingInfo, paymentMethod, total, currency } = req.body;
-    loadModel();
+    const Order = getOrderModel();
     
-    // Generate order ID
     const orderId = 'TIC' + Math.floor(Math.random() * 1000000);
     
-    // Get user from token if available
     let userId = null;
     const token = req.headers.authorization?.split(' ')[1];
     if (token) {
@@ -31,9 +33,8 @@ router.post('/', async (req, res) => {
       userId = decoded.id;
     }
     
-    // Create order
     const order = await Order.create({
-      user_id: userId || 1, // Default to user 1 if not logged in
+      user_id: userId || 1,
       orderId,
       items,
       billingInfo,
@@ -53,8 +54,7 @@ router.post('/', async (req, res) => {
 // Get user orders
 router.get('/', async (req, res) => {
   try {
-    // Get user from token if available
-    let userId = 1; // Default to user 1 if not logged in
+    let userId = 1;
     const token = req.headers.authorization?.split(' ')[1];
     if (token) {
       try {
@@ -62,11 +62,10 @@ router.get('/', async (req, res) => {
         userId = decoded.id;
       } catch (error) {
         console.error('Error verifying token:', error);
-        // Use default user ID if token is invalid
       }
     }
     
-    loadModel();
+    const Order = getOrderModel();
     
     const orders = await Order.findAll({
       where: { user_id: userId },
@@ -83,14 +82,13 @@ router.get('/', async (req, res) => {
 // Get order by ID
 router.get('/:id', async (req, res) => {
   try {
-    loadModel();
+    const Order = getOrderModel();
     
     const order = await Order.findByPk(req.params.id);
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
     }
     
-    // Check if user is authorized (only the order owner can view)
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
@@ -112,7 +110,7 @@ router.get('/:id', async (req, res) => {
 router.put('/:id/status', async (req, res) => {
   try {
     const { status } = req.body;
-    loadModel();
+    const Order = getOrderModel();
     
     const order = await Order.findByPk(req.params.id);
     if (!order) {

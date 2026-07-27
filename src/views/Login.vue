@@ -75,6 +75,17 @@ export default {
         const data = await response.json()
         if (data.token) {
           localStorage.setItem('token', data.token)
+          // 保存用户信息
+          const userData = {
+            id: data.user?.id || '1',
+            email: this.loginForm.email,
+            name: data.user?.name || ''
+          }
+          localStorage.setItem('user', JSON.stringify(userData))
+          // 触发用户登录事件，通知客服系统
+          window.dispatchEvent(new CustomEvent('user-login', {
+            detail: userData
+          }))
           this.$router.push('/account/profile')
         } else {
           alert('Login failed. Please check your credentials.')
@@ -83,6 +94,16 @@ export default {
         console.error('Error logging in:', error)
         // 使用本地数据作为备份
         localStorage.setItem('token', 'mock-token')
+        const userData = {
+          id: 'mock_user',
+          email: this.loginForm.email,
+          name: 'Guest'
+        }
+        localStorage.setItem('user', JSON.stringify(userData))
+        // 触发用户登录事件，通知客服系统
+        window.dispatchEvent(new CustomEvent('user-login', {
+          detail: userData
+        }))
         this.$router.push('/account/profile')
       }
     }

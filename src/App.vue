@@ -35,8 +35,11 @@
                 <router-link to="/account/orders" class="dropdown-link">My Orders</router-link>
                 <router-link to="/account/profile" class="dropdown-link">Profile</router-link>
                 <div class="dropdown-divider"></div>
-                <router-link to="/account/login" class="dropdown-link">Sign In</router-link>
-                <router-link to="/account/register" class="dropdown-link">Sign Up</router-link>
+                <div v-if="currentUser" class="dropdown-link sign-out" @click="handleSignOut">Sign Out</div>
+                <div v-else>
+                  <router-link to="/account/login" class="dropdown-link">Sign In</router-link>
+                  <router-link to="/account/register" class="dropdown-link">Sign Up</router-link>
+                </div>
               </div>
             </div>
             
@@ -207,21 +210,92 @@ export default {
       isScrolled: false,
       mobileMenuOpen: false,
       showBackToTop: false,
-      newsletterEmail: ''
+      newsletterEmail: '',
+      currentUser: null
     }
   },
   mounted() {
     this.updateCartCount()
+    this.loadCurrentUser()
     window.addEventListener('update-cart', this.updateCartCount)
     window.addEventListener('scroll', this.handleScroll)
     document.addEventListener('click', this.handleOutsideClick)
+    // 监听用户登录事件，同步到客服系统
+    window.addEventListener('user-login', this.handleUserLogin)
+    window.addEventListener('user-logout', this.handleUserLogout)
   },
   beforeUnmount() {
     window.removeEventListener('update-cart', this.updateCartCount)
     window.removeEventListener('scroll', this.handleScroll)
     document.removeEventListener('click', this.handleOutsideClick)
+    window.removeEventListener('user-login', this.handleUserLogin)
+    window.removeEventListener('user-logout', this.handleUserLogout)
   },
   methods: {
+    loadCurrentUser() {
+      // 从localStorage加载登录用户信息
+      const userInfo = localStorage.getItem('user')
+      if (userInfo) {
+        try {
+          this.currentUser = JSON.parse(userInfo)
+          this.syncUserToChatbot(this.currentUser)
+        } catch (error) {
+          this.currentUser = null
+        }
+      }
+    },
+    handleUserLogin(event) {
+      // 用户登录后，同步信息到客服系统
+      if (event.detail) {
+        this.currentUser = event.detail
+        this.syncUserToChatbot(event.detail)
+      }
+    },
+    handleUserLogout() {
+      // 用户登出后，重置客服系统用户信息
+      this.currentUser = null
+      if (window.updateDifyUser) {
+        window.updateDifyUser({
+          name: 'Guest',
+          email: '',
+          avatar_url: ''
+        })
+      }
+      // 更新conversation_id为游客模式
+      const chatId = localStorage.getItem('dify_chat_id') || 'guest_' + Math.random().toString(36).slice(2)
+      localStorage.setItem('dify_chat_id', chatId)
+      if (window.difyChatbotConfig) {
+        window.difyChatbotConfig.systemVariables.conversation_id = chatId
+      }
+    },
+    handleSignOut() {
+      // 清除用户信息
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      this.currentUser = null
+      // 触发用户登出事件，通知客服系统
+      window.dispatchEvent(new CustomEvent('user-logout'))
+      // 关闭下拉菜单
+      this.showUserMenu = false
+      // 跳转到首页
+      this.$router.push('/')
+    },
+    syncUserToChatbot(user) {
+      // 同步用户信息到Dify客服系统
+      if (window.updateDifyUser) {
+        window.updateDifyUser({
+          name: user.name || user.email || 'Guest',
+          email: user.email || '',
+          avatar_url: ''
+        })
+      }
+      // 更新全局变量，供index.html中的配置使用
+      window.TICORE_USER = {
+        id: user.id,
+        name: user.name || user.email || 'Guest',
+        email: user.email || ''
+      }
+    },
     updateCartCount() {
       const cart = localStorage.getItem('cart')
       if (cart) {

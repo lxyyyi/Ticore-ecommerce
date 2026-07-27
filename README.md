@@ -1,55 +1,84 @@
-# Ticore 电商网站
+# Ticore 跨境电商网站
 
-一个现代化的电商网站，提供流畅的用户体验和丰富的功能。
+一个现代化的高端不锈钢饮品器具跨境电商网站，采用 Apple 风格设计，集成智能客服助手，提供流畅的用户体验和完整的电商功能。
 
 ## 项目简介
 
-Ticore是一个功能完整的电商网站，提供商品展示、购物车、用户账户、订单管理、支付等功能。网站采用Vue 3和Express构建，使用MySQL数据库存储数据。
+Ticore 是一个功能完整的跨境电商网站，专注于高端不锈钢饮品器具销售，面向海外C端消费者和企业批量采购商户。网站提供商品展示、购物车、用户账户、订单管理、支付等完整功能，并集成了基于 Dify 的智能客服助手，支持中英双语服务。采用 Vue 3 + Express 构建，支持 MySQL 数据库和内存存储两种模式。
 
 ## 功能特性
 
-### 核心功能
-- **商品展示**: 支持分类浏览、搜索功能、商品详情展示
-- **购物车**: 添加商品、数量调整、移除商品、订单汇总
-- **用户账户**: 注册登录、个人信息管理、地址管理
+### 核心电商功能
+- **商品展示**: 分类浏览、搜索功能、商品详情展示、新品上架
+- **购物车**: 添加商品、数量调整、移除商品、订单汇总、全选功能
+- **用户账户**: 注册登录、个人信息管理、地址管理、登出功能
 - **订单管理**: 订单创建、订单查询、订单状态追踪
-- **支付系统**: 支持多种支付方式（信用卡、PayPal、Apple Pay、Google Pay）
+- **支付系统**: 支持多种支付方式模拟（信用卡、PayPal、Apple Pay、Google Pay）
+- **搜索功能**: 全屏搜索、实时过滤、关键词高亮
+
+### 智能客服助手（Dify Chatbot）
+- **AI 智能问答**: 7x24小时在线服务，基于知识库自动回答常见问题
+- **中英双语**: 自动识别用户语言，提供双语服务
+- **对话记忆持久化**: 同一设备刷新页面、关闭网页重开，历史对话完整保留
+- **用户信息同步**: 登录/注册后自动同步用户姓名、邮箱到客服系统
+- **批量采购对接**: 识别批发需求，自动收集客户信息并引导登记
+- **商品咨询**: 解答产品材质、规格、价格等问题
+- **订单支持**: 查询订单状态、物流追踪、退换货流程指导
+- **页面来源追踪**: 客服后台可查看用户浏览页面
+- **Apple 风格设计**: 弹窗圆角、主题色、悬停动画效果
+- **固定定位**: 弹窗始终固定在右下角，不受页面滚动影响
 
 ### 设计特色
-- **Apple风格设计**: 简洁优雅的界面设计
+- **Apple 风格设计**: 简洁优雅的界面设计，大量留白，精致排版
 - **响应式布局**: 完美适配桌面端和移动端
-- **高级动画效果**: 3D效果、流体动画、粒子系统
-- **深色模式支持**: 提供舒适的夜间浏览体验
-- **全屏搜索**: 实时联想过滤、关键词高亮、搜索历史
+- **高级动画效果**: 滚动渐入、卡片悬停、平滑过渡
+- **深色模式支持**: 自动检测系统偏好，提供舒适的夜间浏览体验
+- **毛玻璃效果**: 导航栏、弹窗等采用 backdrop-filter 毛玻璃效果
 
 ### 用户体验
 - **滚动动画**: 页面元素渐入效果
 - **微交互**: 按钮悬停、卡片翻转等交互效果
-- **快捷操作**: 快速添加到购物车、快速查看商品
-- **智能导航**: 自动缩小的导航栏、面包屑导航
+- **快捷操作**: 快速添加到购物车
+- **智能导航**: 滚动时自动缩小的导航栏、面包屑导航
+- **Toast 通知**: 操作反馈提示
 
 ## 技术栈
 
 ### 前端
-- **Vue 3**: 渐进式JavaScript框架
+- **Vue 3**: 渐进式 JavaScript 框架
 - **Vue Router**: 路由管理
 - **Vite**: 现代化的构建工具
 - **CSS3**: 高级动画和过渡效果
+- **Design Tokens**: 统一的颜色、排版系统
 
 ### 后端
-- **Express**: Node.js Web框架
-- **MySQL**: 关系型数据库
-- **Sequelize**: ORM框架
+- **Express**: Node.js Web 框架
+- **MySQL**: 关系型数据库（可选）
+- **内存存储**: 轻量级内存数据存储（fallback）
+- **Sequelize**: ORM 框架
 - **JWT**: 用户认证
 - **bcryptjs**: 密码加密
+
+### 智能客服
+- **Dify**: AI 智能客服平台
+- **RAG 检索**: 基于 FAQ 知识库的智能问答
+- **Web SDK**: Dify 嵌入式客服组件
 
 ## 项目结构
 
 ```
 Ticore/
-├── backend/                 # 后端代码
+├── .gitignore              # Git 忽略配置
+├── index.html              # HTML 模板（含客服助手嵌入代码）
+├── package.json            # 前端依赖
+├── vite.config.js          # Vite 配置
+├── README.md               # 项目说明文档
+├── docs/                   # 文档目录
+│   └── FAQ.md              # 智能客服FAQ知识库
+├── backend/                # 后端代码
 │   ├── config/             # 配置文件
 │   │   ├── db.js          # 数据库连接
+│   │   ├── memoryStorage.js # 内存存储（fallback）
 │   │   └── mysql_init.sql # 数据库初始化脚本
 │   ├── models/            # 数据模型
 │   │   ├── User.js
@@ -61,45 +90,55 @@ Ticore/
 │   │   ├── users.js
 │   │   ├── orders.js
 │   │   └── cart.js
+│   ├── package.json       # 后端依赖
 │   └── server.js          # 服务器入口
-├── src/                   # 前端代码
-│   ├── components/        # 组件
-│   │   └── AppleSearch.vue
-│   ├── router/           # 路由配置
-│   │   └── index.js
-│   ├── styles/           # 样式文件
-│   │   ├── main.css
-│   │   ├── advanced-animations.css
-│   │   └── ultra-animations.css
-│   ├── views/            # 页面组件
-│   │   ├── Home.vue
-│   │   ├── Catalog.vue
-│   │   ├── ProductDetail.vue
-│   │   ├── Cart.vue
-│   │   ├── Checkout.vue
-│   │   ├── Payment.vue
-│   │   ├── Orders.vue
-│   │   ├── Profile.vue
-│   │   ├── Login.vue
-│   │   └── Register.vue
-│   ├── App.vue           # 根组件
-│   └── main.js           # 入口文件
-├── index.html            # HTML模板
-├── package.json          # 前端依赖
-└── vite.config.js        # Vite配置
+└── src/                   # 前端代码
+    ├── components/        # 组件
+    │   ├── AppleSearch.vue # 全屏搜索组件
+    │   ├── ToastContainer.vue # Toast 通知组件
+    │   ├── SkeletonLoader.vue # 骨架屏组件
+    │   └── EmptyState.vue # 空状态组件
+    ├── router/           # 路由配置
+    │   └── index.js
+    ├── styles/           # 样式文件
+    │   ├── main.css      # 主样式（设计令牌）
+    │   ├── advanced-animations.css # 高级动画
+    │   └── ultra-animations.css   # 特效动画
+    ├── views/            # 页面组件
+    │   ├── Home.vue      # 首页（轮播、产品展示）
+    │   ├── Catalog.vue   # 商品目录（筛选、排序）
+    │   ├── ProductDetail.vue # 商品详情
+    │   ├── Cart.vue      # 购物车
+    │   ├── Checkout.vue  # 结账
+    │   ├── Payment.vue   # 支付
+    │   ├── OrderSuccess.vue # 订单成功
+    │   ├── Orders.vue    # 订单列表
+    │   ├── Profile.vue   # 个人资料
+    │   ├── Account.vue   # 账户中心
+    │   ├── Login.vue     # 登录（集成客服用户同步）
+    │   ├── Register.vue  # 注册（集成客服用户同步）
+    │   ├── About.vue     # 关于我们
+    │   ├── Contact.vue   # 联系我们
+    │   ├── Beach.vue     # 海滩场景
+    │   ├── Office.vue    # 办公场景
+    │   ├── HomeCategory.vue # 家居场景
+    │   └── NotFound.vue  # 404 页面
+    ├── App.vue           # 根组件（导航栏、页脚、客服用户同步）
+    └── main.js           # 入口文件
 ```
 
 ## 安装步骤
 
 ### 前置要求
-- Node.js (v14 或更高版本)
-- MySQL (v5.7 或更高版本)
+- Node.js (v16 或更高版本)
+- MySQL (v5.7 或更高版本) - 可选
+- Dify 服务 - 用于智能客服（可选，本地开发可跳过）
 - npm 或 yarn
 
 ### 1. 克隆项目
 ```bash
-git clone <repository-url>
-cd Ticore
+git clone https://github.com/opoprosenba/Ticore-Website.git
+cd Ticore-Website
 ```
 
 ### 2. 安装前端依赖
@@ -111,14 +150,18 @@ npm install
 ```bash
 cd backend
 npm install
+cd ..
 ```
 
-### 4. 配置数据库
-- 创建MySQL数据库：`ticore`
+### 4. 配置数据库（可选）
+如果需要使用 MySQL 数据库：
+- 创建 MySQL 数据库：`ticore`
 - 配置数据库连接信息（在 `backend/config/db.js` 中）
-- 运行数据库初始化脚本（可选）
+- 启动 MySQL 服务
 
-### 5. 配置环境变量
+**注意**: 如果未启动 MySQL，系统会自动切换到内存存储模式，可以正常使用但数据不会持久化。
+
+### 5. 配置环境变量（可选）
 在 `backend` 目录下创建 `.env` 文件：
 ```
 PORT=5000
@@ -126,24 +169,39 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=ticore
-JWT_SECRET=your_jwt_secret
+DB_PORT=3306
+JWT_SECRET=your_jwt_secret_here
 ```
+
+### 6. 配置智能客服（可选）
+智能客服通过 Dify 平台提供，配置信息在 `index.html` 中：
+- **token**: Dify 应用 token
+- **baseUrl**: Dify 服务地址（本地默认 `http://localhost`）
+- **embed.min.js**: Dify 嵌入式 SDK 地址
+
+如果不需要智能客服，可注释或删除 `index.html` 中的客服相关脚本。
 
 ## 运行项目
 
 ### 启动后端服务
 ```bash
 cd backend
-npm start
+node server.js
 ```
 后端服务将在 `http://localhost:5000` 运行
 
 ### 启动前端服务
 ```bash
-cd ..
 npm run dev
 ```
 前端服务将在 `http://localhost:3000` 运行
+
+### 启动 Dify 服务（可选）
+如需使用智能客服功能，请启动 Dify 服务：
+```bash
+# Dify 服务地址需与 index.html 中的 baseUrl 一致
+# 默认配置为 http://localhost（端口80）
+```
 
 ## 开发模式
 
@@ -152,7 +210,7 @@ npm run dev
 npm run dev
 ```
 
-### 后端开发（使用nodemon自动重启）
+### 后端开发（使用 nodemon 自动重启）
 ```bash
 cd backend
 npm run dev
@@ -163,72 +221,251 @@ npm run dev
 npm run build
 ```
 
-## API接口
+## API 接口
 
 ### 商品相关
-- `GET /api/products` - 获取所有商品
-- `GET /api/products/:id` - 获取单个商品详情
-- `GET /api/products/category/:category` - 按分类获取商品
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/products` | 获取所有商品（支持筛选） |
+| GET | `/api/products/new-arrivals` | 获取新品列表 |
+| GET | `/api/products/:id` | 获取单个商品详情 |
+| POST | `/api/products` | 创建商品（管理员） |
+| PUT | `/api/products/:id` | 更新商品（管理员） |
+| DELETE | `/api/products/:id` | 删除商品（管理员） |
+
+**筛选参数**:
+- `series` - 系列（mediterranean, ashstone, baroque, splash-party, classic, sport）
+- `capacity` - 容量（50oz, 24oz, 20oz, 16oz, 10oz, 6oz）
+- `category` - 类别（bottle, tumbler, wine-chiller）
 
 ### 用户相关
-- `POST /api/users/register` - 用户注册
-- `POST /api/users/login` - 用户登录
-- `GET /api/users/profile` - 获取用户信息
-- `PUT /api/users/profile` - 更新用户信息
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/users/register` | 用户注册 |
+| POST | `/api/users/login` | 用户登录 |
+| GET | `/api/users/profile` | 获取用户信息（需认证） |
+| PUT | `/api/users/profile` | 更新用户信息（需认证） |
+| POST | `/api/users/addresses` | 添加收货地址（需认证） |
+| PUT | `/api/users/addresses/:id` | 更新收货地址（需认证） |
+| DELETE | `/api/users/addresses/:id` | 删除收货地址（需认证） |
 
 ### 购物车相关
-- `GET /api/cart` - 获取购物车
-- `POST /api/cart` - 添加商品到购物车
-- `PUT /api/cart/:itemId` - 更新购物车商品数量
-- `DELETE /api/cart/:itemId` - 从购物车移除商品
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/cart` | 获取购物车（需认证） |
+| PUT | `/api/cart/update` | 更新购物车（需认证） |
+| POST | `/api/cart/add` | 添加商品到购物车（需认证） |
+| DELETE | `/api/cart/remove/:productId` | 从购物车移除商品（需认证） |
+| DELETE | `/api/cart/clear` | 清空购物车（需认证） |
 
 ### 订单相关
-- `POST /api/orders` - 创建订单
-- `GET /api/orders` - 获取用户订单列表
-- `GET /api/orders/:id` - 获取订单详情
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/orders` | 创建订单 |
+| GET | `/api/orders` | 获取用户订单列表（需认证） |
+| GET | `/api/orders/:id` | 获取订单详情（需认证） |
+| PUT | `/api/orders/:id/status` | 更新订单状态（管理员） |
+
+### 健康检查
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/health` | 检查服务状态和存储模式 |
 
 ## 页面路由
 
-- `/` - 首页
-- `/catalog` - 商品目录
-- `/product/:id` - 商品详情
-- `/cart` - 购物车
-- `/checkout` - 结账
-- `/payment` - 支付
-- `/order-success` - 订单成功
-- `/account` - 账户中心
-- `/account/profile` - 个人资料
-- `/account/orders` - 我的订单
-- `/account/login` - 登录
-- `/account/register` - 注册
-- `/about` - 关于我们
-- `/contact` - 联系我们
+| 路径 | 页面 | 描述 |
+|------|------|------|
+| `/` | 首页 | 轮播图、精选产品、使用场景 |
+| `/catalog` | 商品目录 | 分类筛选、排序、商品网格 |
+| `/product/:id` | 商品详情 | 多图展示、规格、相关推荐 |
+| `/cart` | 购物车 | 商品列表、数量调整、订单汇总 |
+| `/checkout` | 结账 | 账单信息、配送地址、支付方式 |
+| `/payment` | 支付 | 支付方式选择、订单确认 |
+| `/order-success` | 订单成功 | 订单确认信息 |
+| `/account` | 账户中心 | 账户导航 |
+| `/account/profile` | 个人资料 | 用户信息管理 |
+| `/account/orders` | 我的订单 | 订单历史记录 |
+| `/account/login` | 登录 | 用户登录（集成客服同步） |
+| `/account/register` | 注册 | 用户注册（集成客服同步） |
+| `/about` | 关于我们 | 品牌故事 |
+| `/contact` | 联系我们 | 联系表单 |
+| `/beach` | 海滩场景 | 海滩主题商品 |
+| `/office` | 办公场景 | 办公主题商品 |
+| `/home-category` | 家居场景 | 家居主题商品 |
+| `*` | 404 页面 | 页面未找到 |
+
+## 智能客服助手
+
+### 功能介绍
+智能客服助手基于 Dify 平台构建，提供以下服务：
+
+1. **商品咨询**: 解答产品材质、规格、系列、价格等问题
+2. **订单支持**: 查询订单状态、物流追踪、取消订单
+3. **售后支持**: 退换货政策、退款流程
+4. **物流咨询**: 配送地区、时效、运费计算
+5. **批量采购**: 识别批发需求，引导填写采购信息
+6. **账户操作**: 注册登录、密码找回、地址管理
+
+### 核心特性
+
+#### 对话记忆持久化
+- **登录用户**: 使用网站用户ID作为 `conversation_id`，多设备登录后对话历史一致
+- **游客用户**: 使用 `localStorage` 生成随机UUID，刷新页面/关闭网页重开后自动复用
+- **效果**: 同一设备刷新页面、关闭网页重开，历史对话完整保留
+
+#### 用户信息同步
+- **登录/注册**: 用户登录或注册成功后，自动同步姓名、邮箱到客服系统
+- **登出**: 用户登出后，客服系统用户信息重置为游客模式
+- **实现**: 通过自定义事件 `user-login` / `user-logout` 实现跨组件通信
+
+#### 固定定位修复
+- **问题**: 网站根容器的 `transform` 属性破坏了客服弹窗的 `fixed` 定位，导致弹窗跟随页面移动
+- **解决方案**:
+  1. CSS强制 `position: fixed !important` 和 `transform: none !important`
+  2. 禁止拖拽弹窗 (`draggable: false`)
+  3. 滚动时自动复位弹窗位置到右下角
+
+### FAQ 知识库
+知识库文件位于 `docs/FAQ.md`，包含中英双语问答，覆盖以下板块：
+- 商品材质与保养
+- 容量规格
+- 跨境物流配送
+- 售后退换货
+- 支付方式
+- 订单查询
+- 批量批发采购
+- 账户操作
+
+### 配置说明
+客服助手配置在 `index.html` 中：
+
+```javascript
+window.difyChatbotConfig = {
+  token: 'JFqg73kRLwyX9rcf',       // Dify 应用 token
+  baseUrl: 'http://localhost',     // Dify 服务地址
+  inputs: {
+    page_url: window.location.href,     // 页面来源
+    page_path: window.location.pathname,
+    page_title: document.title,
+    language: getPageLanguage()         // 页面语言（双语适配）
+  },
+  systemVariables: {
+    conversation_id: getConversationId() // 对话记忆持久化
+  },
+  userVariables: {
+    name: 'Guest',
+    email: '',
+    avatar_url: ''
+  },
+  placeholder: '咨询水杯、批发、物流相关问题...', // 输入框引导
+  draggable: false // 禁止拖拽，位置永久固定
+}
+```
+
+### 样式自定义
+客服弹窗采用 Apple 风格设计：
+- 按钮颜色: `#0071e3`（网站主题色）
+- 按钮圆角: `9999px`（圆形设计）
+- 弹窗圆角: `16px`（Apple 风格）
+- 固定定位: `position: fixed !important`，`z-index: 9999`
+- 悬停动画效果
+
+### 事件监听
+- `dify:ready`: SDK加载完成
+- `dify:open`: 聊天窗口打开
+- `dify:close`: 聊天窗口关闭
+- `dify:message`: 用户发送消息
+- `user-login`: 用户登录（自定义事件）
+- `user-logout`: 用户登出（自定义事件）
 
 ## 特色功能说明
 
-### Apple风格全屏搜索
+### Apple 风格全屏搜索
 - 点击搜索图标打开全屏搜索界面
 - 实时联想过滤商品
-- 300ms防抖处理优化性能
+- 300ms 防抖处理优化性能
 - 关键词高亮显示
 - 搜索历史记录
 - 热门搜索推荐
-- 支持回车键搜索
 
 ### 响应式导航栏
 - 滚动时自动缩小导航栏
 - 毛玻璃效果背景
 - 购物车数量动态显示
-- 用户下拉菜单
+- 用户下拉菜单（含登录/登出）
 
-### 高级动画效果
-- 3D立方体旋转
-- 液体流动效果
-- 粒子系统
-- 霓虹文字效果
-- 渐变文字
-- 鼠标跟随效果
-- 视差滚动
+### 轮播图组件
+- 自动轮播
+- 手动切换
+- 指示器导航
+- 渐变蒙层效果
+
+### 商品卡片
+- 悬停显示添加按钮
+- 懒加载图片
+- 平滑缩放动画
+
+### 深色模式
+- 自动检测系统偏好
+- 基于 CSS `prefers-color-scheme`
+- 全局设计令牌支持
+
+### 存储模式切换
+- 优先尝试连接 MySQL 数据库
+- 连接失败自动切换到内存存储
+- 通过 `/api/health` 查看当前存储模式
+
+## 设计令牌
+
+项目使用统一的设计令牌系统：
+
+```css
+/* 颜色系统 */
+--color-primary: #333;
+--color-secondary: #666;
+--color-accent: #0071e3;
+--color-success: #34c759;
+--color-warning: #ff9500;
+--color-error: #ff3b30;
+
+/* 灰色系列 */
+--color-gray-100: #f5f5f7;
+--color-gray-200: #e5e5ea;
+--color-gray-300: #d1d1d6;
+--color-gray-400: #c7c7cc;
+--color-gray-500: #8e8e93;
+--color-gray-600: #636366;
+--color-gray-700: #48484a;
+--color-gray-800: #3a3a3c;
+--color-gray-900: #2c2c2e;
+
+/* 字体系统 */
+--font-family-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+--font-size-xs: 0.75rem;
+--font-size-sm: 0.875rem;
+--font-size-base: 1rem;
+--font-size-lg: 1.125rem;
+--font-size-xl: 1.25rem;
+--font-size-2xl: 1.5rem;
+--font-size-3xl: 2rem;
+--font-size-4xl: 2.5rem;
+--font-size-5xl: 3rem;
+
+/* 间距系统 */
+--spacing-xs: 0.25rem;
+--spacing-sm: 0.5rem;
+--spacing-md: 1rem;
+--spacing-lg: 1.5rem;
+--spacing-xl: 2rem;
+--spacing-2xl: 3rem;
+
+/* 圆角系统 */
+--radius-sm: 4px;
+--radius-md: 8px;
+--radius-lg: 12px;
+--radius-xl: 16px;
+--radius-full: 9999px;
+```
 
 ## 浏览器支持
 
@@ -247,4 +484,4 @@ MIT License
 
 ---
 
-**注意**: 本项目为学习和演示目的，请勿用于生产环境。
+**注意**: 本项目为学习和演示目的，请勿用于生产环境。图片资源来源于 AI 生成，仅供演示使用。

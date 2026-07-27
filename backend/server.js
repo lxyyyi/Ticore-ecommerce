@@ -15,50 +15,99 @@ app.use(express.json());
 // Import database connection
 const { sequelize, testConnection } = require('./config/db');
 
+// Import memory storage as fallback
+const { productOperations, userOperations, orderOperations, cartOperations } = require('./config/memoryStorage');
+
 // Import models
 let User, Product, Order, Cart;
 
-// Set up database models
+// Storage mode
+let storageMode = 'mysql';
+
+// Set up database models with MySQL
 async function setupDatabase() {
   try {
-    // 动态加载模型
     const UserModel = require('./models/User');
     const ProductModel = require('./models/Product');
     const OrderModel = require('./models/Order');
     const CartModel = require('./models/Cart');
     
-    // 初始化模型
     User = UserModel(sequelize);
     Product = ProductModel(sequelize);
     Order = OrderModel(sequelize, User);
     Cart = CartModel(sequelize, User);
     
-    // Sync database tables
     await sequelize.sync({ alter: true });
     console.log('Database tables synced successfully');
   } catch (error) {
     console.error('Error setting up database models:', error);
-    process.exit(1); // 退出进程，因为我们不再使用内存存储作为 fallback
+    throw error;
   }
+}
+
+// Set up memory storage as fallback
+function setupMemoryStorage() {
+  console.log('Switching to memory storage mode');
+  
+  User = {
+    findOne: userOperations.findOne,
+    create: userOperations.create,
+    findByPk: userOperations.findByPk,
+    update: userOperations.update
+  };
+  
+  Product = {
+    findAll: productOperations.findAll,
+    findByPk: productOperations.findByPk,
+    create: productOperations.create,
+    update: productOperations.update,
+    destroy: productOperations.destroy
+  };
+  
+  Order = {
+    create: orderOperations.create,
+    findAll: orderOperations.findAll,
+    findByPk: orderOperations.findByPk,
+    update: orderOperations.update
+  };
+  
+  Cart = {
+    findOne: cartOperations.findOne,
+    create: cartOperations.create,
+    update: cartOperations.update
+  };
+  
+  storageMode = 'memory';
 }
 
 // Set up database
 async function initializeApp() {
   try {
     // Test database connection and initialize
-    await testConnection();
+    const dbConnected = await testConnection();
     
-    // Set up database models
-    await setupDatabase();
+    if (dbConnected) {
+      // Set up database models
+      await setupDatabase();
+    } else {
+      // Fallback to memory storage
+      setupMemoryStorage();
+    }
     
     // Start server
     const PORT = process.env.PORT || 5000;
     app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+      console.log(`Server running on port ${PORT} (Storage: ${storageMode})`);
     });
   } catch (error) {
     console.error('Error initializing app:', error);
-    process.exit(1);
+    // Fallback to memory storage on any error
+    setupMemoryStorage();
+    
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT} (Storage: ${storageMode} - fallback)`);
+    });
   }
 }
 
@@ -67,7 +116,7 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'ok', 
     message: 'Ticore backend API is running',
-    storage: 'mysql'
+    storage: storageMode
   });
 });
 
@@ -86,7 +135,12 @@ app.use('/api/cart', cartRoutes);
 // Initialize app
 initializeApp();
 
-// Export database connection for routes
+// Export database connection and models for routes
 module.exports = {
-  sequelize
+  sequelize,
+  User,
+  Product,
+  Order,
+  Cart,
+  storageMode
 };
