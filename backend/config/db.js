@@ -124,46 +124,45 @@ async function initializeDatabase() {
     if (productCount[0][0]['COUNT(*)'] === 0) {
       await sequelize.query(`
         INSERT INTO products (name, price, image, series, capacity, category, description, stock, createdAt, updatedAt) VALUES
-        ('50OZ MEDITERRANEAN WINE CHILLER', 39.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20mediterranean%20style%20retro%20design&image_size=square', 'mediterranean', '50oz', 'wine-chiller', 'Premium stainless steel wine chiller with Mediterranean style design. Keeps your wine at the perfect temperature for hours.', 100, NOW(), NOW()),
-        ('24OZ MEDITERRANEAN STYLE BOTTLE', 32.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%20mediterranean%20style%20retro%20design&image_size=square', 'mediterranean', '24oz', 'bottle', 'Stylish Mediterranean style water bottle made of high-quality stainless steel. Perfect for everyday use.', 100, NOW(), NOW()),
-        ('16OZ MEDITERRANEAN STYLE BOTTLE', 26.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2016oz%20mediterranean%20style&image_size=square', 'mediterranean', '16oz', 'bottle', 'Compact 16oz Mediterranean style water bottle, ideal for on-the-go use.', 100, NOW(), NOW()),
-        ('10OZ MEDITERRANEAN STYLE TUMBLER', 19.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20mediterranean%20style&image_size=square', 'mediterranean', '10oz', 'tumbler', 'Elegant 10oz tumbler with Mediterranean design, perfect for hot or cold drinks.', 100, NOW(), NOW()),
-        ('6OZ MEDITERRANEAN STYLE TUMBLER', 17.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20mediterranean%20style&image_size=square', 'mediterranean', '6oz', 'tumbler', 'Mini 6oz tumbler with Mediterranean style, great for espresso or small drinks.', 100, NOW(), NOW()),
-        ('20OZ MEDITERRANEAN STYLE BOTTLE', 29.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20mediterranean%20style&image_size=square', 'mediterranean', '20oz', 'bottle', '20oz Mediterranean style water bottle, perfect for daily hydration.', 100, NOW(), NOW()),
-        ('50OZ ASHSTONE WINE CHILLER', 39.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20ashstone%20style%20modern%20design&image_size=square', 'ashstone', '50oz', 'wine-chiller', 'Sleek ashstone style wine chiller with modern design. Keeps wine at optimal temperature.', 100, NOW(), NOW()),
-        ('24OZ ASHSTONE FLIP LID BOTTLE', 32.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20ashstone%20style%20flip%20lid&image_size=square', 'ashstone', '24oz', 'bottle', '24oz ashstone style water bottle with flip lid for easy drinking.', 100, NOW(), NOW()),
-        ('16OZ ASHSTONE TUMBLER', 23.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20ashstone%20style&image_size=square', 'ashstone', '16oz', 'tumbler', '16oz ashstone style tumbler with sleek design, perfect for any occasion.', 100, NOW(), NOW()),
-        ('10OZ ASHSTONE TUMBLER', 19.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20ashstone%20style&image_size=square', 'ashstone', '10oz', 'tumbler', '10oz ashstone style tumbler, ideal for hot drinks like coffee or tea.', 100, NOW(), NOW()),
-        ('20OZ ASHSTONE BOTTLE', 28.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20ashstone%20style&image_size=square', 'ashstone', '20oz', 'bottle', '20oz ashstone style water bottle, great for workouts and daily use.', 100, NOW(), NOW()),
-        ('6OZ ASHSTONE TUMBLER', 16.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20ashstone%20style&image_size=square', 'ashstone', '6oz', 'tumbler', '6oz ashstone style tumbler, perfect for small servings of hot or cold drinks.', 100, NOW(), NOW()),
-        ('50OZ BAROQUE WINE CHILLER', 42.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '50oz', 'wine-chiller', 'Elegant baroque style wine chiller with ornate design. Perfect for special occasions.', 100, NOW(), NOW()),
-        ('20OZ BAROQUE STYLE BOTTLE', 29.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '20oz', 'bottle', '20oz baroque style water bottle with elegant design, perfect for formal events.', 100, NOW(), NOW()),
-        ('16OZ BAROQUE STYLE TUMBLER', 25.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '16oz', 'tumbler', '16oz baroque style tumbler with ornate details, ideal for special occasions.', 100, NOW(), NOW()),
-        ('6OZ BAROQUE STYLE TUMBLER', 17.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '6oz', 'tumbler', '6oz baroque style tumbler, perfect for espresso or small drinks at formal events.', 100, NOW(), NOW()),
-        ('24OZ BAROQUE STYLE BOTTLE', 34.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '24oz', 'bottle', '24oz baroque style water bottle with intricate design, perfect for formal settings.', 100, NOW(), NOW()),
-        ('10OZ BAROQUE STYLE TUMBLER', 21.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20baroque%20style%20elegant%20design&image_size=square', 'baroque', '10oz', 'tumbler', '10oz baroque style tumbler, ideal for hot drinks at formal gatherings.', 100, NOW(), NOW()),
-        ('50OZ SPLASH PARTY WINE CHILLER', 41.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '50oz', 'wine-chiller', 'Vibrant splash party style wine chiller with colorful design. Perfect for parties and celebrations.', 100, NOW(), NOW()),
-        ('24OZ SPLASH PARTY BOTTLE', 33.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '24oz', 'bottle', '24oz splash party style water bottle with vibrant colors, perfect for active lifestyles.', 100, NOW(), NOW()),
-        ('16OZ SPLASH PARTY TUMBLER', 24.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '16oz', 'tumbler', '16oz splash party style tumbler with colorful design, great for outdoor activities.', 100, NOW(), NOW()),
-        ('20OZ SPLASH PARTY BOTTLE', 30.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '20oz', 'bottle', '20oz splash party style water bottle, perfect for workouts and outdoor adventures.', 100, NOW(), NOW()),
-        ('10OZ SPLASH PARTY TUMBLER', 20.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '10oz', 'tumbler', '10oz splash party style tumbler, ideal for hot or cold drinks on the go.', 100, NOW(), NOW()),
-        ('6OZ SPLASH PARTY TUMBLER', 18.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20splash%20party%20colorful%20design&image_size=square', 'splash-party', '6oz', 'tumbler', '6oz splash party style tumbler, perfect for small drinks and shots.', 100, NOW(), NOW()),
-        ('24OZ CLASSIC STYLE BOTTLE', 31.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20classic%20style&image_size=square', 'classic', '24oz', 'bottle', '24oz classic style water bottle with timeless design, perfect for everyday use.', 100, NOW(), NOW()),
-        ('16OZ CLASSIC STYLE TUMBLER', 22.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2016oz%20classic%20style&image_size=square', 'classic', '16oz', 'tumbler', '16oz classic style tumbler, ideal for any occasion.', 100, NOW(), NOW()),
-        ('20OZ SPORT STYLE BOTTLE', 28.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2020oz%20sport%20style&image_size=square', 'sport', '20oz', 'bottle', '20oz sport style water bottle, perfect for workouts and active lifestyles.', 100, NOW(), NOW()),
-        ('10OZ SPORT STYLE TUMBLER', 19.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%2010oz%20sport%20style&image_size=square', 'sport', '10oz', 'tumbler', '10oz sport style tumbler, great for post-workout drinks.', 100, NOW(), NOW()),
-        ('50OZ CLASSIC WINE CHILLER', 38.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%2050oz%20classic%20style&image_size=square', 'classic', '50oz', 'wine-chiller', '50oz classic style wine chiller, perfect for any wine collection.', 100, NOW(), NOW()),
-        ('6OZ CLASSIC STYLE TUMBLER', 16.99, 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20tumbler%206oz%20classic%20style&image_size=square', 'classic', '6oz', 'tumbler', '6oz classic style tumbler, ideal for small servings of hot or cold drinks.', 100, NOW(), NOW());
+        ('Striped Star Thermal Flask', 26.99, '/images/products/product-1.jpg', 'summer-cool', '16oz', 'tumbler', 'Blue and white vertical stripes with fresh star pattern, comes with carry strap.', 100, NOW(), NOW()),
+        ('Fruit Party Straw Cup', 29.99, '/images/products/product-2.jpg', 'summer-cool', '24oz', 'straw-cup', 'Strawberry, watermelon and lemon fruit pattern with transparent body for a refreshing summer look.', 100, NOW(), NOW()),
+        ('Hot Girl Large Thermal Flask', 34.99, '/images/products/product-3.jpg', 'sweet-cool', '32oz', 'large-tumbler', 'Y2K hot girl style with large capacity design. A must-have for sweet and cool girls.', 100, NOW(), NOW()),
+        ('Punk Rivet Thermal Flask', 28.99, '/images/products/product-4.jpg', 'sweet-cool', '20oz', 'tumbler', 'Punk style rivets and chain design. Top choice for trendy individualists.', 100, NOW(), NOW()),
+        ('Ballet Lace Bow Thermal Flask', 27.99, '/images/products/product-5.jpg', 'girly-dream', '16oz', 'tumbler', 'Delicate lace trim with large bow. Ballet girl style, romantic and sweet.', 100, NOW(), NOW()),
+        ('Cute Bunny Bow Thermal Flask', 24.99, '/images/products/product-6.jpg', 'girly-dream', '16oz', 'tumbler', 'Cute bunny pattern with bow detail. A healing cup full of girlish charm.', 100, NOW(), NOW()),
+        ('Lily Floral Thermal Flask', 29.99, '/images/products/product-7.jpg', 'elegant-floral', '20oz', 'tumbler', 'Elegant lily pattern with refined temperament. The perfect gift for her.', 100, NOW(), NOW()),
+        ('Spring Garden Ceramic Mug', 19.99, '/images/products/product-8.jpg', 'elegant-floral', '12oz', 'mug', 'Tulips, daisies and roses in a spring garden. Ceramic material, an office essential.', 100, NOW(), NOW()),
+        ('Ginkgo Autumn Thermal Flask', 26.99, '/images/products/product-9.jpg', 'elegant-floral', '16oz', 'tumbler', 'Golden ginkgo leaf pattern with autumn atmosphere and premium texture.', 100, NOW(), NOW()),
+        ('Classic Polka Dot Flask', 22.99, '/images/products/product-10.jpg', 'classic-minimalist', '16oz', 'tumbler', 'Timeless polka dot design. Simple, versatile and always in fashion.', 100, NOW(), NOW()),
+        ('Quilted Diamond Pattern Flask', 25.99, '/images/products/product-11.jpg', 'classic-minimalist', '16oz', 'tumbler', 'Classic diamond quilted pattern with Chanel-style premium texture.', 100, NOW(), NOW()),
+        ('Starry Night Glow Flask', 32.99, '/images/products/product-12.jpg', 'fantasy-theme', '20oz', 'tumbler', 'Glow-in-the-dark star pattern. Romantic starry sky theme that lights up at night.', 100, NOW(), NOW()),
+        ('Desert Cactus Thermal Flask', 24.99, '/images/products/product-13.jpg', 'fantasy-theme', '16oz', 'tumbler', 'Desert sunset cactus pattern. A healing and warm unique design.', 100, NOW(), NOW()),
+        ('Aladdin Magic Thermal Flask', 30.99, '/images/products/product-14.jpg', 'fantasy-theme', '20oz', 'tumbler', 'Arabian floral design inspired by One Thousand and One Nights. Mysterious and luxurious.', 100, NOW(), NOW()),
+        ('Christmas Fair Isle Bear Flask', 27.99, '/images/products/product-15.jpg', 'holiday-limited', '16oz', 'tumbler', 'Fair Isle snowflake and bear pattern. A Christmas holiday limited edition.', 100, NOW(), NOW()),
+        ('Pearl Handle Large Flask', 39.99, '/images/products/product-16.jpg', 'luxury-premium', '32oz', 'large-tumbler', 'Pearl handle design with elegant and noble luxury texture. An excellent gift choice.', 100, NOW(), NOW());
       `);
       console.log('Product data inserted successfully.');
     }
     
-    // 创建索引
-    await sequelize.query('CREATE INDEX IF NOT EXISTS idx_products_series ON products(series);');
-    await sequelize.query('CREATE INDEX IF NOT EXISTS idx_products_capacity ON products(capacity);');
-    await sequelize.query('CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);');
-    await sequelize.query('CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);');
-    await sequelize.query('CREATE INDEX IF NOT EXISTS idx_carts_user_id ON carts(user_id);');
+    // 创建索引（MySQL 不支持 CREATE INDEX IF NOT EXISTS，使用存储过程）
+    const createIndexIfNotExists = async (indexName, tableName, columnName) => {
+      try {
+        await sequelize.query(`CREATE INDEX ${indexName} ON ${tableName}(${columnName});`);
+        console.log(`Index ${indexName} created on ${tableName}(${columnName}).`);
+      } catch (err) {
+        if (err.message && err.message.includes('Duplicate key name')) {
+          console.log(`Index ${indexName} already exists on ${tableName}.`);
+        } else {
+          throw err;
+        }
+      }
+    };
+    
+    await createIndexIfNotExists('idx_products_series', 'products', 'series');
+    await createIndexIfNotExists('idx_products_capacity', 'products', 'capacity');
+    await createIndexIfNotExists('idx_products_category', 'products', 'category');
+    await createIndexIfNotExists('idx_orders_user_id', 'orders', 'user_id');
+    await createIndexIfNotExists('idx_carts_user_id', 'carts', 'user_id');
     console.log('Indexes created successfully.');
     
     // 创建 ticore 用户并授予权限

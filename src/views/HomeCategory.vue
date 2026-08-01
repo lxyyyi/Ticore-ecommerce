@@ -30,7 +30,7 @@
       <div class="container">
         <div class="feature-content">
           <div class="feature-image">
-            <img src="https://picsum.photos/600/400?random=50" alt="Home Feature" loading="lazy">
+            <img src="/images/products/home.svg" alt="Home Feature" loading="lazy">
           </div>
           <div class="feature-text">
             <h2>Perfect for Your Home</h2>
@@ -49,6 +49,9 @@
 </template>
 
 <script>
+import request from '../api/config';
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'HomeCategory',
   data() {
@@ -62,59 +65,20 @@ export default {
   methods: {
     async loadHomeProducts() {
       try {
-        const response = await fetch('http://localhost:5000/api/products?category=tumbler')
+        const response = await request('/api/products?category=tumbler')
         const data = await response.json()
-        this.homeProducts = data
+        this.homeProducts = data.map(item => ({ ...item, image: getProductImage(item.image) }))
       } catch (error) {
         console.error('Error loading home products:', error)
         // 使用本地数据作为备份
-        this.homeProducts = [
-          {
-            id: 4,
-            name: '10OZ MEDITERRANEAN STYLE TUMBLER',
-            price: 19.99,
-            image: 'https://picsum.photos/400/400?random=23',
-            series: 'mediterranean',
-            capacity: '10oz',
-            category: 'tumbler'
-          },
-          {
-            id: 7,
-            name: '16OZ ASHSTONE TUMBLER',
-            price: 23.99,
-            image: 'https://picsum.photos/400/400?random=26',
-            series: 'ashstone',
-            capacity: '16oz',
-            category: 'tumbler'
-          },
-          {
-            id: 8,
-            name: '10OZ ASHSTONE TUMBLER',
-            price: 19.99,
-            image: 'https://picsum.photos/400/400?random=27',
-            series: 'ashstone',
-            capacity: '10oz',
-            category: 'tumbler'
-          },
-          {
-            id: 10,
-            name: '16OZ BAROQUE STYLE TUMBLER',
-            price: 25.99,
-            image: 'https://picsum.photos/400/400?random=29',
-            series: 'baroque',
-            capacity: '16oz',
-            category: 'tumbler'
-          },
-          {
-            id: 11,
-            name: '6OZ BAROQUE STYLE TUMBLER',
-            price: 17.99,
-            image: 'https://picsum.photos/400/400?random=30',
-            series: 'baroque',
-            capacity: '6oz',
-            category: 'tumbler'
-          }
+        const fallback = [
+          { id: 1, name: 'Striped Star Thermal Flask', price: 26.99, image: '/images/products/product-1.jpg', series: 'summer-cool', capacity: '16oz', category: 'tumbler' },
+          { id: 4, name: 'Punk Rivet Thermal Flask', price: 28.99, image: '/images/products/product-4.jpg', series: 'sweet-cool', capacity: '20oz', category: 'tumbler' },
+          { id: 5, name: 'Ballet Lace Bow Thermal Flask', price: 27.99, image: '/images/products/product-5.jpg', series: 'girly-dream', capacity: '16oz', category: 'tumbler' },
+          { id: 6, name: 'Cute Bunny Bow Thermal Flask', price: 24.99, image: '/images/products/product-6.jpg', series: 'girly-dream', capacity: '16oz', category: 'tumbler' },
+          { id: 7, name: 'Lily Floral Thermal Flask', price: 29.99, image: '/images/products/product-7.jpg', series: 'elegant-floral', capacity: '20oz', category: 'tumbler' }
         ]
+        this.homeProducts = fallback.map(p => ({ ...p, image: getProductImage(p.image) }))
       }
     },
     addToCart(product) {
@@ -170,7 +134,7 @@ export default {
 }
 
 .hero {
-  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://picsum.photos/1200/600?random=51');
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/products/hero-2.svg');
   background-size: cover;
   background-position: center;
   color: white;

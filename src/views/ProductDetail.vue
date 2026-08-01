@@ -1,230 +1,271 @@
 <template>
   <div class="product-detail">
-    <!-- 产品面包屑导航 -->
     <div class="container">
-      <div class="breadcrumb">
+      <nav class="breadcrumb">
         <router-link to="/">Home</router-link>
-        <span>/</span>
+        <span class="breadcrumb-sep">/</span>
         <router-link :to="`/catalog?series=${product.series}`">{{ product.series || 'Products' }}</router-link>
-        <span>/</span>
-        <span class="current">{{ product.name }}</span>
-      </div>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">{{ product.name }}</span>
+      </nav>
     </div>
-    
-    <!-- 产品内容 -->
+
     <div class="container">
-      <div class="product-content">
-        <!-- 产品图片画廊 -->
-        <div class="product-images">
-          <div class="image-gallery">
-            <div class="thumbnail-list">
-              <div 
-                v-for="(image, index) in productImages" 
-                :key="index"
-                class="thumbnail-item"
-                :class="{ active: selectedImage === index }"
-                @click="selectedImage = index"
-              >
-                <img :src="image" :alt="`${product.name} ${index + 1}`" class="thumbnail" loading="lazy">
-              </div>
-            </div>
-            <div class="main-image-container">
-              <img 
-                :src="productImages[selectedImage]" 
-                :alt="product.name" 
-                class="main-image"
-                loading="lazy"
-                @mouseenter="isZooming = true"
-                @mouseleave="isZooming = false"
-              >
-              <div class="image-zoom" v-if="isZooming"></div>
+      <div class="product-layout">
+        <div class="product-gallery">
+          <div class="main-image-card">
+            <img
+              :src="productImages[selectedImage]"
+              :alt="product.name"
+              class="main-image"
+              loading="lazy"
+            >
+          </div>
+          <div class="thumbnail-strip">
+            <div
+              v-for="(image, index) in productImages"
+              :key="index"
+              class="thumb-item"
+              :class="{ active: selectedImage === index }"
+              @click="selectedImage = index"
+            >
+              <img :src="image" :alt="`${product.name} ${index + 1}`" class="thumb-img" loading="lazy">
             </div>
           </div>
         </div>
-        
-        <!-- 产品信息 -->
+
         <div class="product-info">
-          <h1 class="product-name fade-in">{{ product.name }}</h1>
-          <p class="product-price fade-in" :style="{ animationDelay: '0.1s' }">${{ product.price }} USD</p>
-          
-          <!-- 产品描述 -->
-          <div class="product-description fade-in" :style="{ animationDelay: '0.2s' }">
+          <span class="series-tag" v-if="product.series">
+            {{ product.series.charAt(0).toUpperCase() + product.series.slice(1) }}
+          </span>
+
+          <h1 class="product-name">{{ product.name }}</h1>
+
+          <p class="product-price">
+            <span class="price-amount">${{ product.price }}</span>
+            <span class="price-currency">USD</span>
+          </p>
+
+          <div class="product-description">
             <p>{{ product.description || 'No description available' }}</p>
           </div>
-          
-          <!-- 产品规格 -->
-          <div class="product-specs fade-in" :style="{ animationDelay: '0.3s' }">
-            <h3 class="specs-title">Product Specs</h3>
-            <div class="specs-grid">
-              <div class="spec-item">
-                <span class="spec-label">Series</span>
-                <span class="spec-value">{{ product.series || 'N/A' }}</span>
+
+          <div class="info-specs">
+            <div class="info-spec-item">
+              <div class="spec-icon-wrap">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
               </div>
-              <div class="spec-item">
-                <span class="spec-label">Capacity</span>
+              <div class="spec-content">
+                <span class="spec-label">Volume / Capacity</span>
                 <span class="spec-value">{{ product.capacity || 'N/A' }}</span>
               </div>
-              <div class="spec-item">
-                <span class="spec-label">Category</span>
-                <span class="spec-value">{{ product.category || 'N/A' }}</span>
+            </div>
+            <div class="info-spec-item">
+              <div class="spec-icon-wrap">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
               </div>
-              <div class="spec-item">
-                <span class="spec-label">Stock</span>
-                <span class="spec-value">{{ product.stock || 0 }} available</span>
-              </div>
-              <div class="spec-item">
+              <div class="spec-content">
                 <span class="spec-label">Material</span>
-                <span class="spec-value">{{ product.material || 'Stainless Steel' }}</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Color</span>
-                <span class="spec-value">{{ product.color || 'Silver' }}</span>
+                <span class="spec-value">{{ product.material || '316 Stainless Steel' }}</span>
               </div>
             </div>
           </div>
-          
-          <!-- 数量控制 -->
-          <div class="quantity-section fade-in" :style="{ animationDelay: '0.4s' }">
-            <h3 class="section-title-small">Quantity</h3>
+
+          <div class="quantity-row">
+            <span class="quantity-label">Quantity</span>
             <div class="quantity-control">
-              <button class="quantity-btn" @click="decreaseQuantity" :disabled="quantity <= 1">-</button>
-              <input type="number" v-model.number="quantity" min="1" class="quantity-input">
-              <button class="quantity-btn" @click="increaseQuantity">+</button>
+              <button class="qty-btn" @click="decreaseQuantity" :disabled="quantity <= 1">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path d="M19 13H5v-2h14v2z"/></svg>
+              </button>
+              <input type="number" v-model.number="quantity" min="1" class="qty-input">
+              <button class="qty-btn" @click="increaseQuantity">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              </button>
             </div>
           </div>
-          
-          <!-- 产品操作 -->
-          <div class="product-actions fade-in" :style="{ animationDelay: '0.5s' }">
-            <button class="add-to-cart-btn" @click="addToCart">
-              <svg viewBox="0 0 24 24" width="18" height="18" class="btn-icon">
+
+          <div class="action-buttons">
+            <button class="btn-add-cart" @click="addToCart">
+              <svg viewBox="0 0 24 24" width="18" height="18">
                 <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
               </svg>
               Add to Cart
             </button>
-            <button class="buy-now-btn" @click="buyNow">
-              <svg viewBox="0 0 24 24" width="18" height="18" class="btn-icon">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-              </svg>
+            <button class="btn-buy-now" @click="buyNow">
               Buy Now
             </button>
           </div>
-          
-          <!-- 产品标签 -->
-          <div class="product-tags fade-in" :style="{ animationDelay: '0.6s' }">
-            <span class="tag">Free Shipping</span>
-            <span class="tag">30-Day Returns</span>
-            <span class="tag">1-Year Warranty</span>
+
+          <div class="trust-badges">
+            <span class="trust-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              Free Shipping
+            </span>
+            <span class="trust-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              30-Day Returns
+            </span>
+            <span class="trust-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              1-Year Warranty
+            </span>
           </div>
         </div>
       </div>
-      
-      <!-- 产品详细信息 -->
-      <div class="product-details-section">
-        <div class="detail-tabs">
-          <button 
-            v-for="tab in tabs" 
+
+      <div class="tabs-section">
+        <div class="tab-nav">
+          <button
+            v-for="tab in tabs"
             :key="tab.id"
-            class="tab-button"
+            class="tab-btn"
             :class="{ active: activeTab === tab.id }"
             @click="activeTab = tab.id"
           >
             {{ tab.name }}
           </button>
         </div>
-        <div class="tab-content">
-          <div v-if="activeTab === 'description'" class="tab-panel fade-in">
+
+        <div class="tab-panels">
+          <div v-if="activeTab === 'description'" class="tab-panel">
             <h3>Product Description</h3>
-            <p>{{ product.longDescription || product.description || 'No detailed description available' }}</p>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+            <p class="lead">{{ product.longDescription || product.description || 'No detailed description available' }}</p>
+            <p>Our premium products are crafted with meticulous attention to detail, using only the finest materials. Each piece is designed to elevate your experience and become a cherished part of your daily routine.</p>
           </div>
-          <div v-if="activeTab === 'specifications'" class="tab-panel fade-in">
+
+          <div v-if="activeTab === 'specifications'" class="tab-panel">
             <h3>Specifications</h3>
-            <div class="specs-table">
-              <div class="spec-row">
-                <span class="spec-key">Material</span>
-                <span class="spec-value">{{ product.material || 'Stainless Steel' }}</span>
+            <div class="spec-grid">
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Material</span>
+                  <span class="spec-item-value">{{ product.material || 'Stainless Steel' }}</span>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Capacity</span>
-                <span class="spec-value">{{ product.capacity || 'N/A' }}</span>
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Capacity</span>
+                  <span class="spec-item-value">{{ product.capacity || 'N/A' }}</span>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Dimensions</span>
-                <span class="spec-value">{{ product.dimensions || 'N/A' }}</span>
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Dimensions</span>
+                  <span class="spec-item-value">{{ product.dimensions || 'N/A' }}</span>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Weight</span>
-                <span class="spec-value">{{ product.weight || 'N/A' }}</span>
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Weight</span>
+                  <span class="spec-item-value">{{ product.weight || 'N/A' }}</span>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Color</span>
-                <span class="spec-value">{{ product.color || 'Silver' }}</span>
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Color</span>
+                  <span class="spec-item-value">{{ product.color || 'Silver' }}</span>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Care Instructions</span>
-                <span class="spec-value">{{ product.care || 'Hand wash recommended' }}</span>
+              <div class="spec-item-card">
+                <div class="spec-item-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="spec-item-body">
+                  <span class="spec-item-label">Care</span>
+                  <span class="spec-item-value">{{ product.care || 'Hand wash recommended' }}</span>
+                </div>
               </div>
             </div>
           </div>
-          <div v-if="activeTab === 'reviews'" class="tab-panel fade-in">
-            <h3>Customer Reviews</h3>
-            <div class="reviews-list">
-              <div class="review-item">
-                <div class="review-header">
-                  <span class="reviewer-name">John Doe</span>
-                  <div class="review-rating">
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                  </div>
+
+          <div v-if="activeTab === 'care'" class="tab-panel">
+            <h3>Care Instructions</h3>
+            <div class="care-list">
+              <div class="care-item">
+                <div class="care-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
                 </div>
-                <p class="review-text">This product is amazing! The quality is top-notch and it looks exactly like the pictures. I'm very happy with my purchase.</p>
-                <span class="review-date">January 15, 2026</span>
+                <div class="care-body">
+                  <h4>Hand Wash Only</h4>
+                  <p>{{ product.care || 'Hand wash with mild soap and warm water. Avoid using harsh detergents or abrasive sponges.' }}</p>
+                </div>
               </div>
-              <div class="review-item">
-                <div class="review-header">
-                  <span class="reviewer-name">Jane Smith</span>
-                  <div class="review-rating">
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star filled">★</span>
-                    <span class="star">★</span>
-                  </div>
+              <div class="care-item">
+                <div class="care-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </div>
-                <p class="review-text">Great product, but a bit smaller than I expected. Overall, very satisfied with the quality and design.</p>
-                <span class="review-date">January 10, 2026</span>
+                <div class="care-body">
+                  <h4>Drying</h4>
+                  <p>After washing, dry thoroughly with a soft cloth. Do not tumble dry or expose to direct sunlight.</p>
+                </div>
+              </div>
+              <div class="care-item">
+                <div class="care-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                </div>
+                <div class="care-body">
+                  <h4>Temperature</h4>
+                  <p>Do not use for hot beverages above 140°F (60°C). Allow hot liquids to cool before pouring.</p>
+                </div>
+              </div>
+              <div class="care-item">
+                <div class="care-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+                </div>
+                <div class="care-body">
+                  <h4>Storage</h4>
+                  <p>Store in a cool, dry place. Avoid prolonged contact with acidic or corrosive substances.</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      
-      <!-- 推荐产品 -->
-      <div class="product-recommendations">
+
+      <section class="related-section">
         <h2 class="section-title">You may also like</h2>
-        <div class="recommendation-grid">
-          <div class="recommendation-card fade-in hover-scale" v-for="(recProduct, index) in recommendedProducts" :key="recProduct.id" :style="{ animationDelay: `${index * 0.1}s` }">
-            <router-link :to="`/product/${recProduct.id}`" class="recommendation-link">
-              <div class="recommendation-image-container">
-                <img :src="recProduct.image" :alt="recProduct.name" class="recommendation-image" loading="lazy">
-                <div class="recommendation-overlay">
-                  <span class="quick-view">Quick View</span>
-                </div>
-              </div>
-              <h3 class="recommendation-name">{{ recProduct.name }}</h3>
-              <p class="recommendation-price">${{ recProduct.price }} USD</p>
-            </router-link>
-          </div>
+        <div class="related-grid">
+          <router-link
+            v-for="(recProduct, index) in recommendedProducts"
+            :key="recProduct.id"
+            :to="`/product/${recProduct.id}`"
+            class="related-card"
+          >
+            <div class="related-image-wrap">
+              <img :src="recProduct.image" :alt="recProduct.name" class="related-image" loading="lazy">
+            </div>
+            <div class="related-info">
+              <h3 class="related-name">{{ recProduct.name }}</h3>
+              <p class="related-price">${{ recProduct.price }} USD</p>
+            </div>
+          </router-link>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script>
+import request from '../api/config'
 export default {
   name: 'ProductDetail',
   data() {
@@ -255,7 +296,7 @@ export default {
       tabs: [
         { id: 'description', name: 'Description' },
         { id: 'specifications', name: 'Specifications' },
-        { id: 'reviews', name: 'Reviews' }
+        { id: 'care', name: 'Care Instructions' }
       ]
     }
   },
@@ -267,83 +308,75 @@ export default {
     async loadProduct() {
       const productId = this.$route.params.id
       try {
-        const response = await fetch(`http://localhost:5000/api/products/${productId}`)
+        const response = await request(`/api/products/${productId}`)
         const data = await response.json()
         this.product = data
         this.generateProductImages(data.image)
       } catch (error) {
         console.error('Error loading product:', error)
-        // 使用本地数据作为备份
         const fallbackProduct = {
           id: productId,
-          name: '50OZ MEDITERRANEAN WINE CHILLER',
-          price: '39.99',
-          image: 'https://picsum.photos/400/400?random=30',
-          description: 'Elegant stainless steel wine chiller with Mediterranean style design. Keep your wine at the perfect temperature for hours.',
-          longDescription: 'Our 50OZ MEDITERRANEAN WINE CHILLER is crafted from premium stainless steel with a beautiful Mediterranean style design. It features double-wall insulation to keep your wine at the perfect temperature for hours, whether you\'re enjoying a glass at home or entertaining guests. The sleek design and durable construction make it the perfect addition to any home bar or kitchen.',
-          series: 'mediterranean',
-          capacity: '50oz',
-          category: 'wine-chiller',
-          stock: 50,
-          material: 'Stainless Steel',
-          color: 'Silver',
-          dimensions: '8.5 x 8.5 x 12 inches',
-          weight: '3.5 lbs',
+          name: 'Striped Star Thermal Flask',
+          price: '26.99',
+          image: '/images/products/product-1.jpg',
+          description: 'Blue and white vertical stripes with fresh star pattern, comes with carry strap.',
+          longDescription: 'Our Striped Star Thermal Flask features a refreshing blue and white striped design with star patterns. Made from 316 food-grade stainless steel with double-wall vacuum insulation, it keeps your drinks cold for 24 hours and hot for 12 hours. The included carry strap makes it perfect for on-the-go hydration.',
+          series: 'summer-cool',
+          capacity: '16oz',
+          category: 'tumbler',
+          stock: 100,
+          material: '316 Stainless Steel',
+          color: 'Blue White Striped',
+          dimensions: '3 x 3 x 8 inches',
+          weight: '0.8 lbs',
           care: 'Hand wash recommended'
         }
         this.product = fallbackProduct
         this.generateProductImages(fallbackProduct.image)
       }
     },
-    /**
-     * 生成产品图片画廊
-     * @param {string} mainImage - 主图片URL
-     */
     generateProductImages(mainImage) {
-      // 生成多个产品图片变体
       this.productImages = [
         mainImage,
-        mainImage.replace('&image_size=square', '&image_size=portrait_4_3'),
-        mainImage.replace('&image_size=square', '&image_size=landscape_16_9'),
-        mainImage.replace('&image_size=square', '&image_size=square')
+        mainImage,
+        mainImage,
+        mainImage
       ]
     },
     async loadRecommendedProducts() {
       try {
-        const response = await fetch('http://localhost:5000/api/products')
+        const response = await request('/api/products')
         const data = await response.json()
-        // 随机选择4个商品作为推荐
         this.recommendedProducts = data
           .filter(p => p.id !== this.$route.params.id)
           .sort(() => 0.5 - Math.random())
           .slice(0, 4)
       } catch (error) {
         console.error('Error loading recommended products:', error)
-        // 使用本地数据作为备份
         this.recommendedProducts = [
           {
             id: 2,
-            name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-            price: '32.99',
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%20mediterranean%20style%20retro%20design&image_size=square'
+            name: 'Fruit Party Straw Cup',
+            price: '29.99',
+            image: '/images/products/product-2.jpg'
           },
           {
             id: 3,
-            name: '16OZ MEDITERRANEAN STYLE BOTTLE',
-            price: '26.99',
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2016oz%20mediterranean%20style&image_size=square'
+            name: 'Hot Girl Large Thermal Flask',
+            price: '34.99',
+            image: '/images/products/product-3.jpg'
           },
           {
             id: 5,
-            name: '50OZ ASHSTONE WINE CHILLER',
-            price: '39.99',
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20ashstone%20style%20modern%20design&image_size=square'
+            name: 'Ballet Lace Bow Thermal Flask',
+            price: '27.99',
+            image: '/images/products/product-5.jpg'
           },
           {
             id: 6,
-            name: '24OZ ASHSTONE FLIP LID BOTTLE',
-            price: '32.99',
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%2024oz%20ashstone%20style%20flip%20lid&image_size=square'
+            name: 'Cute Bunny Bow Thermal Flask',
+            price: '24.99',
+            image: '/images/products/product-6.jpg'
           }
         ]
       }
@@ -357,50 +390,29 @@ export default {
       this.quantity++
     },
     addToCart() {
-      // 获取当前购物车
       const cart = JSON.parse(localStorage.getItem('cart') || '[]')
-      
-      // 检查商品是否已在购物车中
       const existingItem = cart.find(item => item.id === this.product.id)
-      
       if (existingItem) {
-        // 增加数量
         existingItem.quantity += this.quantity
       } else {
-        // 添加新商品
         cart.push({
           ...this.product,
           quantity: this.quantity
         })
       }
-      
-      // 保存到localStorage
       localStorage.setItem('cart', JSON.stringify(cart))
-      
-      // 触发购物车数量更新
       this.$emit('update-cart')
-      // 触发全局事件
       window.dispatchEvent(new Event('update-cart'))
-      
-      // 提示用户
       alert('Added to cart!')
     },
     buyNow() {
-      // 清空购物车，只添加当前商品
       const cart = [{
         ...this.product,
         quantity: this.quantity
       }]
-      
-      // 保存到localStorage
       localStorage.setItem('cart', JSON.stringify(cart))
-      
-      // 触发购物车数量更新
       this.$emit('update-cart')
-      // 触发全局事件
       window.dispatchEvent(new Event('update-cart'))
-      
-      // 跳转到结算页面
       this.$router.push('/checkout')
     }
   }
@@ -408,841 +420,769 @@ export default {
 </script>
 
 <style scoped>
-/* 全局样式 */
 .product-detail {
-  padding: 40px 0 80px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: var(--space-2xl) 0 var(--space-4xl);
+  background: var(--color-bg);
 }
 
-/* 面包屑导航 */
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 40px;
-  font-size: 0.9rem;
-  color: #666;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-3xl);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  font-weight: var(--weight-medium);
 }
 
 .breadcrumb a {
-  color: #0071e3;
+  color: var(--color-text-secondary);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color var(--transition-base);
 }
 
 .breadcrumb a:hover {
-  color: #0066cc;
-  text-decoration: underline;
+  color: var(--color-primary);
 }
 
-.breadcrumb .current {
-  color: #333;
-  font-weight: 500;
+.breadcrumb-sep {
+  color: var(--color-text-tertiary);
+  opacity: 0.6;
 }
 
-/* 产品内容 */
-.product-content {
+.breadcrumb-current {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.product-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  margin-bottom: 100px;
+  gap: var(--space-4xl);
+  margin-bottom: var(--space-5xl);
   align-items: start;
 }
 
-/* 图片画廊 */
-.image-gallery {
-  display: flex;
-  gap: 20px;
-}
-
-.thumbnail-list {
+.product-gallery {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-width: 80px;
+  gap: var(--space-lg);
 }
 
-.thumbnail-item {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
+.main-image-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base);
+}
+
+.main-image-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.main-image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform var(--transition-base);
+}
+
+.main-image-card:hover .main-image {
+  transform: scale(1.02);
+}
+
+.thumbnail-strip {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.thumb-item {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: pointer;
-  border: 2px solid transparent;
-  transition: all 0.3s ease;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  transition: all var(--transition-base);
 }
 
-.thumbnail-item:hover {
-  border-color: #0071e3;
-  transform: scale(1.05);
+.thumb-item:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
-.thumbnail-item.active {
-  border-color: #0071e3;
-  box-shadow: 0 0 0 1px rgba(0, 113, 227, 0.3);
+.thumb-item.active {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-50);
 }
 
-.thumbnail {
+.thumb-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.main-image-container {
-  position: relative;
-  flex: 1;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #f5f5f5;
-}
-
-.main-image {
-  width: 100%;
-  height: 500px;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.main-image-container:hover .main-image {
-  transform: scale(1.02);
-}
-
-.image-zoom {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(2px);
-  pointer-events: none;
-  transition: all 0.3s ease;
-}
-
-/* 产品信息 */
 .product-info {
-  padding: 20px 0;
+  padding: var(--space-md) 0;
+}
+
+.series-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-primary-50);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: var(--space-lg);
 }
 
 .product-name {
-  font-size: 2.8rem;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #1d1d1f;
-  line-height: 1.2;
-  text-decoration: none;
-  border-bottom: none;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-md);
 }
 
 .product-price {
-  font-size: 1.8rem;
-  font-weight: 500;
-  color: #6e6e73;
-  margin-bottom: 30px;
-  text-decoration: none;
-  border-bottom: none;
+  font-family: var(--font-heading);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xl);
+}
+
+.price-amount {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+.price-currency {
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-tertiary);
 }
 
 .product-description {
-  margin-bottom: 40px;
-  line-height: 1.6;
-  color: #424245;
-  font-size: 1.1rem;
+  margin-bottom: var(--space-xl);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
 }
 
-/* 产品规格 */
-.product-specs {
-  margin-bottom: 40px;
-  padding: 24px;
-  background: #f5f5f7;
-  border-radius: 12px;
+.product-description p {
+  margin: 0;
 }
 
-.specs-title {
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #1d1d1f;
-}
-
-.specs-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.spec-item {
+.info-specs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-light);
+}
+
+.info-spec-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.spec-icon-wrap {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-50);
+  color: var(--color-primary);
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.spec-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .spec-label {
-  font-size: 0.9rem;
-  color: #6e6e73;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .spec-value {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #1d1d1f;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
 }
 
-/* 数量控制 */
-.quantity-section {
-  margin-bottom: 30px;
+.quantity-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
 }
 
-.section-title-small {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-bottom: 16px;
-  color: #1d1d1f;
+.quantity-label {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .quantity-control {
   display: flex;
   align-items: center;
-  width: 150px;
-  border: 1px solid #d2d2d7;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: white;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-.quantity-btn {
-  width: 40px;
-  height: 40px;
-  background: #f5f5f7;
+.quantity-control:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-50);
+}
+
+.qty-btn {
+  width: 44px;
+  height: 44px;
+  background: transparent;
   border: none;
   cursor: pointer;
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: #1d1d1f;
-  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-base);
 }
 
-.quantity-btn:hover:not(:disabled) {
-  background: #e8e8ed;
+.qty-btn:hover:not(:disabled) {
+  background: var(--color-primary-50);
+  color: var(--color-primary);
 }
 
-.quantity-btn:disabled {
-  opacity: 0.5;
+.qty-btn:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.quantity-input {
-  width: 70px;
-  height: 40px;
-  padding: 0 12px;
+.qty-input {
+  width: 60px;
+  height: 44px;
+  padding: 0 var(--space-sm);
   text-align: center;
   border: none;
-  border-left: 1px solid #d2d2d7;
-  border-right: 1px solid #d2d2d7;
-  font-size: 1rem;
-  font-weight: 500;
-  color: #1d1d1f;
-  background: white;
+  border-left: 1.5px solid var(--color-border);
+  border-right: 1.5px solid var(--color-border);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  background: transparent;
 }
 
-.quantity-input:focus {
+.qty-input:focus {
   outline: none;
-  box-shadow: inset 0 0 0 2px #0071e3;
 }
 
-/* 产品操作 */
-.product-actions {
+.action-buttons {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 30px;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
 }
 
-.add-to-cart-btn,
-.buy-now-btn {
-  padding: 16px 24px;
+.btn-add-cart {
+  flex: 1;
+  padding: var(--space-md) var(--space-xl);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-sm);
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.3);
+  transition: all var(--transition-base);
 }
 
-.add-to-cart-btn {
-  background: #0071e3;
-  color: white;
+.btn-add-cart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(245, 166, 35, 0.4);
 }
 
-.add-to-cart-btn:hover {
-  background: #0066cc;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
-}
-
-.buy-now-btn {
-  background: #f5f5f7;
-  color: #1d1d1f;
-  border: 1px solid #d2d2d7;
-}
-
-.buy-now-btn:hover {
-  background: #e8e8ed;
+.btn-add-cart:active {
   transform: translateY(-1px);
 }
 
-.btn-icon {
-  fill: currentColor;
+.btn-buy-now {
+  flex: 1;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-base);
 }
 
-/* 产品标签 */
-.product-tags {
+.btn-buy-now:hover {
+  transform: translateY(-3px);
+  background: var(--color-primary-50);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-buy-now:active {
+  transform: translateY(-1px);
+}
+
+.trust-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-sm);
 }
 
-.tag {
-  padding: 6px 12px;
-  background: #f5f5f7;
-  color: #424245;
-  border-radius: 16px;
-  font-size: 0.85rem;
-  font-weight: 500;
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
 }
 
-/* 产品详细信息 */
-.product-details-section {
-  margin-bottom: 100px;
-  border-top: 1px solid #d2d2d7;
-  padding-top: 40px;
+.tabs-section {
+  margin-bottom: var(--space-5xl);
 }
 
-.detail-tabs {
+.tab-nav {
   display: flex;
-  gap: 40px;
-  margin-bottom: 40px;
-  border-bottom: 1px solid #d2d2d7;
+  gap: var(--space-2xl);
+  border-bottom: 1.5px solid var(--color-border);
+  margin-bottom: var(--space-2xl);
 }
 
-.tab-button {
-  padding: 16px 0;
+.tab-btn {
+  padding: var(--space-md) 0;
   background: none;
   border: none;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #6e6e73;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-tertiary);
   cursor: pointer;
-  transition: all 0.3s ease;
-  border-bottom: 2px solid transparent;
   position: relative;
+  transition: color var(--transition-base);
 }
 
-.tab-button:hover {
-  color: #1d1d1f;
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -1.5px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 3px 3px 0 0;
+  transform: scaleX(0);
+  transition: transform var(--transition-base);
 }
 
-.tab-button.active {
-  color: #1d1d1f;
-  border-bottom-color: #0071e3;
+.tab-btn:hover {
+  color: var(--color-text-primary);
 }
 
-.tab-content {
+.tab-btn.active {
+  color: var(--color-text-primary);
+}
+
+.tab-btn.active::after {
+  transform: scaleX(1);
+}
+
+.tab-panels {
   min-height: 300px;
 }
 
 .tab-panel {
-  padding: 20px 0;
+  padding: var(--space-lg) 0;
 }
 
 .tab-panel h3 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 24px;
-  color: #1d1d1f;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-lg);
+}
+
+.tab-panel .lead {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
 }
 
 .tab-panel p {
-  line-height: 1.6;
-  color: #424245;
-  margin-bottom: 16px;
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
 }
 
-/* 规格表格 */
-.specs-table {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.spec-row {
-  display: flex;
-  gap: 40px;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.spec-key {
-  width: 150px;
-  font-weight: 500;
-  color: #1d1d1f;
-}
-
-.spec-value {
-  flex: 1;
-  color: #424245;
-}
-
-/* 评论列表 */
-.reviews-list {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.review-item {
-  padding: 24px;
-  background: #f5f5f7;
-  border-radius: 12px;
-}
-
-.review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.reviewer-name {
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.review-rating {
-  display: flex;
-  gap: 2px;
-}
-
-.star {
-  color: #d2d2d7;
-  font-size: 1.2rem;
-}
-
-.star.filled {
-  color: #ffcc00;
-}
-
-.review-text {
-  margin-bottom: 12px;
-  line-height: 1.6;
-  color: #424245;
-}
-
-.review-date {
-  font-size: 0.9rem;
-  color: #6e6e73;
-}
-
-/* 推荐产品 */
-.product-recommendations {
-  margin-top: 80px;
-}
-
-.section-title {
-  text-align: center;
-  font-size: 2.2rem;
-  font-weight: 600;
-  margin-bottom: 50px;
-  color: #1d1d1f;
-}
-
-.recommendation-grid {
+.spec-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
 }
 
-.recommendation-card {
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  position: relative;
+.spec-item-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-base);
 }
 
-.recommendation-link {
-  display: block;
-  text-decoration: none;
-  color: inherit;
+.spec-item-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
 }
 
-.recommendation-image-container {
-  position: relative;
-  height: 300px;
-  overflow: hidden;
-}
-
-.recommendation-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.recommendation-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+.spec-item-icon {
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  background: var(--color-primary-50);
+  color: var(--color-primary);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
 }
 
-.recommendation-card:hover .recommendation-overlay {
-  opacity: 1;
+.spec-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
-.recommendation-card:hover .recommendation-image {
+.spec-item-label {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spec-item-value {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.care-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-lg);
+}
+
+.care-item {
+  display: flex;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-base);
+}
+
+.care-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.care-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-mint);
+  color: #388E3C;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.care-body h4 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.care-body p {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.related-section {
+  margin-top: var(--space-4xl);
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: var(--space-3xl);
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xl);
+}
+
+.related-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  display: block;
+}
+
+.related-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.related-image-wrap {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+}
+
+.related-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-base);
+}
+
+.related-card:hover .related-image {
   transform: scale(1.05);
 }
 
-.quick-view {
-  color: white;
-  font-weight: 600;
-  font-size: 1rem;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 10px 20px;
-  border-radius: 20px;
-  backdrop-filter: blur(10px);
+.related-info {
+  padding: var(--space-md) var(--space-md) var(--space-lg);
 }
 
-.recommendation-name {
-  padding: 20px 20px 10px;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #1d1d1f;
-  line-height: 1.3;
+.related-name {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  margin-bottom: var(--space-xs);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.recommendation-price {
-  padding: 0 20px 20px;
-  color: #6e6e73;
-  font-weight: 500;
-  font-size: 1rem;
+.related-price {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+  margin: 0;
 }
 
-/* 动画效果 */
-.fade-in {
-  animation: fadeIn 0.6s ease forwards;
-  opacity: 0;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hover-scale {
-  transition: transform 0.3s ease;
-}
-
-.hover-scale:hover {
-  transform: translateY(-8px);
-}
-
-/* 响应式设计 */
 @media (max-width: 1024px) {
-  .product-content {
-    gap: 60px;
+  .product-layout {
+    gap: var(--space-2xl);
   }
-  
+
   .product-name {
-    font-size: 2.4rem;
+    font-size: var(--font-size-3xl);
+  }
+
+  .related-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .spec-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
   .product-detail {
-    padding: 20px 0 60px;
+    padding: var(--space-lg) 0 var(--space-3xl);
   }
-  
+
   .breadcrumb {
-    margin-bottom: 30px;
+    margin-bottom: var(--space-xl);
   }
-  
-  .product-content {
+
+  .product-layout {
     grid-template-columns: 1fr;
-    gap: 40px;
-    margin-bottom: 60px;
+    gap: var(--space-2xl);
+    margin-bottom: var(--space-3xl);
   }
-  
-  .image-gallery {
-    flex-direction: column-reverse;
+
+  .product-gallery {
+    order: -1;
   }
-  
-  .thumbnail-list {
-    flex-direction: row;
-    max-width: 100%;
+
+  .thumbnail-strip {
     overflow-x: auto;
-    padding-bottom: 10px;
+    scrollbar-width: thin;
+    padding-bottom: var(--space-xs);
   }
-  
-  .thumbnail-item {
-    flex-shrink: 0;
+
+  .thumb-item {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 72px;
   }
-  
-  .main-image {
-    height: 400px;
-  }
-  
+
   .product-name {
-    font-size: 2rem;
+    font-size: var(--font-size-2xl);
   }
-  
-  .specs-grid {
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .btn-add-cart,
+  .btn-buy-now {
+    width: 100%;
+  }
+
+  .tab-nav {
+    gap: var(--space-lg);
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tab-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .spec-grid {
     grid-template-columns: 1fr;
   }
-  
-  .quantity-control {
-    width: 100%;
-    max-width: 150px;
+
+  .care-list {
+    grid-template-columns: 1fr;
   }
-  
-  .detail-tabs {
-    gap: 20px;
-    overflow-x: auto;
-    padding-bottom: 10px;
+
+  .related-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
   }
-  
-  .tab-button {
-    white-space: nowrap;
-  }
-  
-  .spec-row {
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .spec-key {
-    width: 100%;
-  }
-  
-  .recommendation-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  }
-  
-  .recommendation-image-container {
-    height: 250px;
+
+  .section-title {
+    font-size: var(--font-size-2xl);
   }
 }
 
 @media (max-width: 480px) {
-  .main-image {
-    height: 300px;
-  }
-  
   .product-name {
-    font-size: 1.8rem;
+    font-size: var(--font-size-xl);
   }
-  
-  .product-content {
-    gap: 30px;
+
+  .price-amount {
+    font-size: var(--font-size-2xl);
   }
-  
-  .product-specs {
-    padding: 16px;
+
+  .product-description {
+    font-size: var(--font-size-base);
   }
-  
-  .add-to-cart-btn,
-  .buy-now-btn {
-    padding: 12px 16px;
+
+  .info-specs {
+    padding: var(--space-md);
   }
-  
-  .recommendation-grid {
+
+  .quantity-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .quantity-control {
+    width: 100%;
+    max-width: 180px;
+  }
+
+  .related-grid {
     grid-template-columns: 1fr;
   }
-}
 
-/* Dark Mode Support */
-@media (prefers-color-scheme: dark) {
-  .product-detail {
-    background: var(--color-gray-200);
-  }
-  
-  .breadcrumb a,
-  .breadcrumb span {
-    color: var(--color-gray-500);
-  }
-  
-  .breadcrumb .current {
-    color: var(--color-gray-900);
-  }
-  
-  .main-image-container {
-    background: var(--color-gray-300);
-  }
-  
-  .thumbnail-item {
-    background: var(--color-gray-200);
-  }
-  
-  .product-name {
-    color: var(--color-gray-900);
-  }
-  
-  .product-price {
-    color: var(--color-gray-500);
-  }
-  
-  .product-description {
-    color: var(--color-gray-600);
-  }
-  
-  .product-specs {
-    background: var(--color-gray-300);
-  }
-  
-  .specs-title {
-    color: var(--color-gray-900);
-  }
-  
-  .spec-label {
-    color: var(--color-gray-500);
-  }
-  
-  .spec-value {
-    color: var(--color-gray-800);
-  }
-  
-  .section-title-small {
-    color: var(--color-gray-900);
-  }
-  
-  .quantity-control {
-    background: var(--color-gray-100);
-    border-color: var(--color-gray-400);
-  }
-  
-  .quantity-btn {
-    background: var(--color-gray-200);
-    color: var(--color-gray-900);
-  }
-  
-  .quantity-btn:hover:not(:disabled) {
-    background: var(--color-gray-300);
-  }
-  
-  .quantity-input {
-    background: var(--color-gray-100);
-    color: var(--color-gray-900);
-  }
-  
-  .buy-now-btn {
-    background: var(--color-gray-200);
-    color: var(--color-gray-900);
-    border-color: var(--color-gray-400);
-  }
-  
-  .buy-now-btn:hover {
-    background: var(--color-gray-300);
-  }
-  
-  .tag {
-    background: var(--color-gray-300);
-    color: var(--color-gray-700);
-  }
-  
-  .product-details-section {
-    border-color: var(--color-gray-400);
-  }
-  
-  .tab-button {
-    color: var(--color-gray-500);
-  }
-  
-  .tab-button:hover,
-  .tab-button.active {
-    color: var(--color-gray-900);
-  }
-  
-  .tab-panel h3 {
-    color: var(--color-gray-900);
-  }
-  
-  .tab-panel p {
-    color: var(--color-gray-600);
-  }
-  
-  .specs-table {
-    background: transparent;
-  }
-  
-  .spec-row {
-    border-color: var(--color-gray-700);
-  }
-  
-  .spec-key {
-    color: var(--color-gray-800);
-  }
-  
-  .spec-value {
-    color: var(--color-gray-600);
-  }
-  
-  .review-item {
-    background: var(--color-gray-300);
-  }
-  
-  .reviewer-name {
-    color: var(--color-gray-900);
-  }
-  
-  .star {
-    color: var(--color-gray-500);
-  }
-  
-  .review-text {
-    color: var(--color-gray-600);
-  }
-  
-  .review-date {
-    color: var(--color-gray-500);
-  }
-  
-  .section-title {
-    color: var(--color-gray-900);
-  }
-  
-  .recommendation-card {
-    background: var(--color-gray-100);
-  }
-  
-  .recommendation-name {
-    color: var(--color-gray-900);
-  }
-  
-  .recommendation-price {
-    color: var(--color-gray-500);
+  .main-image {
+    aspect-ratio: 4/3;
   }
 }
 </style>

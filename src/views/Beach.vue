@@ -40,7 +40,7 @@
             </ul>
           </div>
           <div class="feature-image">
-            <img src="https://picsum.photos/600/400?random=40" alt="Beach Feature" loading="lazy">
+            <img src="/images/products/beach.svg" alt="Beach Feature" loading="lazy">
           </div>
         </div>
       </div>
@@ -49,6 +49,9 @@
 </template>
 
 <script>
+import request from '../api/config';
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'Beach',
   data() {
@@ -62,50 +65,19 @@ export default {
   methods: {
     async loadBeachProducts() {
       try {
-        const response = await fetch('http://localhost:5000/api/products?category=bottle')
+        const response = await request('/api/products?category=bottle')
         const data = await response.json()
-        this.beachProducts = data
+        this.beachProducts = data.map(item => ({ ...item, image: getProductImage(item.image) }))
       } catch (error) {
         console.error('Error loading beach products:', error)
         // 使用本地数据作为备份
-        this.beachProducts = [
-          {
-            id: 2,
-            name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-            price: 32.99,
-            image: 'https://picsum.photos/400/400?random=21',
-            series: 'mediterranean',
-            capacity: '24oz',
-            category: 'bottle'
-          },
-          {
-            id: 3,
-            name: '16OZ MEDITERRANEAN STYLE BOTTLE',
-            price: 26.99,
-            image: 'https://picsum.photos/400/400?random=22',
-            series: 'mediterranean',
-            capacity: '16oz',
-            category: 'bottle'
-          },
-          {
-            id: 6,
-            name: '24OZ ASHSTONE FLIP LID BOTTLE',
-            price: 32.99,
-            image: 'https://picsum.photos/400/400?random=25',
-            series: 'ashstone',
-            capacity: '24oz',
-            category: 'bottle'
-          },
-          {
-            id: 9,
-            name: '20OZ BAROQUE STYLE BOTTLE',
-            price: 29.99,
-            image: 'https://picsum.photos/400/400?random=28',
-            series: 'baroque',
-            capacity: '20oz',
-            category: 'bottle'
-          }
+        const fallback = [
+          { id: 2, name: 'Fruit Party Straw Cup', price: 29.99, image: '/images/products/product-2.jpg', series: 'summer-cool', capacity: '24oz', category: 'straw-cup' },
+          { id: 4, name: 'Punk Rivet Thermal Flask', price: 28.99, image: '/images/products/product-4.jpg', series: 'sweet-cool', capacity: '20oz', category: 'tumbler' },
+          { id: 13, name: 'Desert Cactus Thermal Flask', price: 24.99, image: '/images/products/product-13.jpg', series: 'fantasy-theme', capacity: '16oz', category: 'tumbler' },
+          { id: 15, name: 'Christmas Fair Isle Bear Flask', price: 27.99, image: '/images/products/product-15.jpg', series: 'holiday-limited', capacity: '16oz', category: 'tumbler' }
         ]
+        this.beachProducts = fallback.map(p => ({ ...p, image: getProductImage(p.image) }))
       }
     },
     addToCart(product) {
@@ -161,7 +133,7 @@ export default {
 }
 
 .hero {
-  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://picsum.photos/1200/600?random=41');
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/products/hero-1.svg');
   background-size: cover;
   background-position: center;
   color: white;

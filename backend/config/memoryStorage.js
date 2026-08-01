@@ -2,343 +2,195 @@
 
 // 产品数据
 let products = [
-  // 地中海系列
+  // Summer Cool Series
   {
     id: 1,
-    name: '50OZ MEDITERRANEAN WINE CHILLER',
-    price: 39.99,
-    image: 'https://picsum.photos/400/400?random=1',
-    series: 'mediterranean',
-    capacity: '50oz',
-    category: 'wine-chiller',
-    description: 'Premium stainless steel wine chiller with Mediterranean style design. Keeps your wine at the perfect temperature for hours.',
+    name: 'Striped Star Thermal Flask',
+    price: 26.99,
+    image: '/images/products/product-1.jpg',
+    series: 'summer-cool',
+    capacity: '16oz',
+    category: 'tumbler',
+    description: 'Blue and white vertical stripes with fresh star pattern, comes with carry strap.',
     stock: 100
   },
   {
     id: 2,
-    name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-    price: 32.99,
-    image: 'https://picsum.photos/400/400?random=2',
-    series: 'mediterranean',
+    name: 'Fruit Party Straw Cup',
+    price: 29.99,
+    image: '/images/products/product-2.jpg',
+    series: 'summer-cool',
     capacity: '24oz',
-    category: 'bottle',
-    description: 'Stylish Mediterranean style water bottle made of high-quality stainless steel. Perfect for everyday use.',
+    category: 'straw-cup',
+    description: 'Strawberry, watermelon and lemon fruit pattern with transparent body for a refreshing summer look.',
     stock: 100
   },
+
+  // Sweet & Cool Series
   {
     id: 3,
-    name: '16OZ MEDITERRANEAN STYLE BOTTLE',
-    price: 26.99,
-    image: 'https://picsum.photos/400/400?random=3',
-    series: 'mediterranean',
-    capacity: '16oz',
-    category: 'bottle',
-    description: 'Compact 16oz Mediterranean style water bottle, ideal for on-the-go use.',
+    name: 'Hot Girl Large Thermal Flask',
+    price: 34.99,
+    image: '/images/products/product-3.jpg',
+    series: 'sweet-cool',
+    capacity: '32oz',
+    category: 'large-tumbler',
+    description: 'Y2K hot girl style with large capacity design. A must-have for sweet and cool girls.',
     stock: 100
   },
   {
     id: 4,
-    name: '10OZ MEDITERRANEAN STYLE TUMBLER',
-    price: 19.99,
-    image: 'https://picsum.photos/400/400?random=4',
-    series: 'mediterranean',
-    capacity: '10oz',
+    name: 'Punk Rivet Thermal Flask',
+    price: 28.99,
+    image: '/images/products/product-4.jpg',
+    series: 'sweet-cool',
+    capacity: '20oz',
     category: 'tumbler',
-    description: 'Elegant 10oz tumbler with Mediterranean design, perfect for hot or cold drinks.',
+    description: 'Punk style rivets and chain design. Top choice for trendy individualists.',
     stock: 100
   },
+
+  // Girly Dream Series
   {
     id: 5,
-    name: '6OZ MEDITERRANEAN STYLE TUMBLER',
-    price: 17.99,
-    image: 'https://picsum.photos/400/400?random=5',
-    series: 'mediterranean',
-    capacity: '6oz',
+    name: 'Ballet Lace Bow Thermal Flask',
+    price: 27.99,
+    image: '/images/products/product-5.jpg',
+    series: 'girly-dream',
+    capacity: '16oz',
     category: 'tumbler',
-    description: 'Mini 6oz tumbler with Mediterranean style, great for espresso or small drinks.',
+    description: 'Delicate lace trim with large bow. Ballet girl style, romantic and sweet.',
     stock: 100
   },
   {
     id: 6,
-    name: '20OZ MEDITERRANEAN STYLE BOTTLE',
-    price: 29.99,
-    image: 'https://picsum.photos/400/400?random=6',
-    series: 'mediterranean',
-    capacity: '20oz',
-    category: 'bottle',
-    description: '20oz Mediterranean style water bottle, perfect for daily hydration.',
+    name: 'Cute Bunny Bow Thermal Flask',
+    price: 24.99,
+    image: '/images/products/product-6.jpg',
+    series: 'girly-dream',
+    capacity: '16oz',
+    category: 'tumbler',
+    description: 'Cute bunny pattern with bow detail. A healing cup full of girlish charm.',
     stock: 100
   },
-  
-  // 火山石系列
+
+  // Elegant Floral Series
   {
     id: 7,
-    name: '50OZ ASHSTONE WINE CHILLER',
-    price: 39.99,
-    image: 'https://picsum.photos/400/400?random=7',
-    series: 'ashstone',
-    capacity: '50oz',
-    category: 'wine-chiller',
-    description: 'Sleek ashstone style wine chiller with modern design. Keeps wine at optimal temperature.',
+    name: 'Lily Floral Thermal Flask',
+    price: 29.99,
+    image: '/images/products/product-7.jpg',
+    series: 'elegant-floral',
+    capacity: '20oz',
+    category: 'tumbler',
+    description: 'Elegant lily pattern with refined temperament. The perfect gift for her.',
     stock: 100
   },
   {
     id: 8,
-    name: '24OZ ASHSTONE FLIP LID BOTTLE',
-    price: 32.99,
-    image: 'https://picsum.photos/400/400?random=8',
-    series: 'ashstone',
-    capacity: '24oz',
-    category: 'bottle',
-    description: '24oz ashstone style water bottle with flip lid for easy drinking.',
+    name: 'Spring Garden Ceramic Mug',
+    price: 19.99,
+    image: '/images/products/product-8.jpg',
+    series: 'elegant-floral',
+    capacity: '12oz',
+    category: 'mug',
+    description: 'Tulips, daisies and roses in a spring garden. Ceramic material, an office essential.',
     stock: 100
   },
   {
     id: 9,
-    name: '16OZ ASHSTONE TUMBLER',
-    price: 23.99,
-    image: 'https://picsum.photos/400/400?random=9',
-    series: 'ashstone',
+    name: 'Ginkgo Autumn Thermal Flask',
+    price: 26.99,
+    image: '/images/products/product-9.jpg',
+    series: 'elegant-floral',
     capacity: '16oz',
     category: 'tumbler',
-    description: '16oz ashstone style tumbler with sleek design, perfect for any occasion.',
+    description: 'Golden ginkgo leaf pattern with autumn atmosphere and premium texture.',
     stock: 100
   },
+
+  // Classic Minimalist Series
   {
     id: 10,
-    name: '10OZ ASHSTONE TUMBLER',
-    price: 19.99,
-    image: 'https://picsum.photos/400/400?random=10',
-    series: 'ashstone',
-    capacity: '10oz',
+    name: 'Classic Polka Dot Flask',
+    price: 22.99,
+    image: '/images/products/product-10.jpg',
+    series: 'classic-minimalist',
+    capacity: '16oz',
     category: 'tumbler',
-    description: '10oz ashstone style tumbler, ideal for hot drinks like coffee or tea.',
+    description: 'Timeless polka dot design. Simple, versatile and always in fashion.',
     stock: 100
   },
   {
     id: 11,
-    name: '20OZ ASHSTONE BOTTLE',
-    price: 28.99,
-    image: 'https://picsum.photos/400/400?random=11',
-    series: 'ashstone',
-    capacity: '20oz',
-    category: 'bottle',
-    description: '20oz ashstone style water bottle, great for workouts and daily use.',
+    name: 'Quilted Diamond Pattern Flask',
+    price: 25.99,
+    image: '/images/products/product-11.jpg',
+    series: 'classic-minimalist',
+    capacity: '16oz',
+    category: 'tumbler',
+    description: 'Classic diamond quilted pattern with Chanel-style premium texture.',
     stock: 100
   },
+
+  // Fantasy Theme Series
   {
     id: 12,
-    name: '6OZ ASHSTONE TUMBLER',
-    price: 16.99,
-    image: 'https://picsum.photos/400/400?random=12',
-    series: 'ashstone',
-    capacity: '6oz',
+    name: 'Starry Night Glow Flask',
+    price: 32.99,
+    image: '/images/products/product-12.jpg',
+    series: 'fantasy-theme',
+    capacity: '20oz',
     category: 'tumbler',
-    description: '6oz ashstone style tumbler, perfect for small servings of hot or cold drinks.',
+    description: 'Glow-in-the-dark star pattern. Romantic starry sky theme that lights up at night.',
     stock: 100
   },
-  
-  // 巴洛克系列
   {
     id: 13,
-    name: '50OZ BAROQUE WINE CHILLER',
-    price: 42.99,
-    image: 'https://picsum.photos/400/400?random=13',
-    series: 'baroque',
-    capacity: '50oz',
-    category: 'wine-chiller',
-    description: 'Elegant baroque style wine chiller with ornate design. Perfect for special occasions.',
+    name: 'Desert Cactus Thermal Flask',
+    price: 24.99,
+    image: '/images/products/product-13.jpg',
+    series: 'fantasy-theme',
+    capacity: '16oz',
+    category: 'tumbler',
+    description: 'Desert sunset cactus pattern. A healing and warm unique design.',
     stock: 100
   },
   {
     id: 14,
-    name: '20OZ BAROQUE STYLE BOTTLE',
-    price: 29.99,
-    image: 'https://picsum.photos/400/400?random=14',
-    series: 'baroque',
+    name: 'Aladdin Magic Thermal Flask',
+    price: 30.99,
+    image: '/images/products/product-14.jpg',
+    series: 'fantasy-theme',
     capacity: '20oz',
-    category: 'bottle',
-    description: '20oz baroque style water bottle with elegant design, perfect for formal events.',
+    category: 'tumbler',
+    description: 'Arabian floral design inspired by One Thousand and One Nights. Mysterious and luxurious.',
     stock: 100
   },
+
+  // Holiday Limited Series
   {
     id: 15,
-    name: '16OZ BAROQUE STYLE TUMBLER',
-    price: 25.99,
-    image: 'https://picsum.photos/400/400?random=15',
-    series: 'baroque',
+    name: 'Christmas Fair Isle Bear Flask',
+    price: 27.99,
+    image: '/images/products/product-15.jpg',
+    series: 'holiday-limited',
     capacity: '16oz',
     category: 'tumbler',
-    description: '16oz baroque style tumbler with ornate details, ideal for special occasions.',
+    description: 'Fair Isle snowflake and bear pattern. A Christmas holiday limited edition.',
     stock: 100
   },
+
+  // Luxury Premium Series
   {
     id: 16,
-    name: '6OZ BAROQUE STYLE TUMBLER',
-    price: 17.99,
-    image: 'https://picsum.photos/400/400?random=16',
-    series: 'baroque',
-    capacity: '6oz',
-    category: 'tumbler',
-    description: '6oz baroque style tumbler, perfect for espresso or small drinks at formal events.',
-    stock: 100
-  },
-  {
-    id: 17,
-    name: '24OZ BAROQUE STYLE BOTTLE',
-    price: 34.99,
-    image: 'https://picsum.photos/400/400?random=17',
-    series: 'baroque',
-    capacity: '24oz',
-    category: 'bottle',
-    description: '24oz baroque style water bottle with intricate design, perfect for formal settings.',
-    stock: 100
-  },
-  {
-    id: 18,
-    name: '10OZ BAROQUE STYLE TUMBLER',
-    price: 21.99,
-    image: 'https://picsum.photos/400/400?random=18',
-    series: 'baroque',
-    capacity: '10oz',
-    category: 'tumbler',
-    description: '10oz baroque style tumbler, ideal for hot drinks at formal gatherings.',
-    stock: 100
-  },
-  
-  // 泼墨派对系列
-  {
-    id: 19,
-    name: '50OZ SPLASH PARTY WINE CHILLER',
-    price: 41.99,
-    image: 'https://picsum.photos/400/400?random=19',
-    series: 'splash-party',
-    capacity: '50oz',
-    category: 'wine-chiller',
-    description: 'Vibrant splash party style wine chiller with colorful design. Perfect for parties and celebrations.',
-    stock: 100
-  },
-  {
-    id: 20,
-    name: '24OZ SPLASH PARTY BOTTLE',
-    price: 33.99,
-    image: 'https://picsum.photos/400/400?random=20',
-    series: 'splash-party',
-    capacity: '24oz',
-    category: 'bottle',
-    description: '24oz splash party style water bottle with vibrant colors, perfect for active lifestyles.',
-    stock: 100
-  },
-  {
-    id: 21,
-    name: '16OZ SPLASH PARTY TUMBLER',
-    price: 24.99,
-    image: 'https://picsum.photos/400/400?random=21',
-    series: 'splash-party',
-    capacity: '16oz',
-    category: 'tumbler',
-    description: '16oz splash party style tumbler with colorful design, great for outdoor activities.',
-    stock: 100
-  },
-  {
-    id: 22,
-    name: '20OZ SPLASH PARTY BOTTLE',
-    price: 30.99,
-    image: 'https://picsum.photos/400/400?random=22',
-    series: 'splash-party',
-    capacity: '20oz',
-    category: 'bottle',
-    description: '20oz splash party style water bottle, perfect for workouts and outdoor adventures.',
-    stock: 100
-  },
-  {
-    id: 23,
-    name: '10OZ SPLASH PARTY TUMBLER',
-    price: 20.99,
-    image: 'https://picsum.photos/400/400?random=23',
-    series: 'splash-party',
-    capacity: '10oz',
-    category: 'tumbler',
-    description: '10oz splash party style tumbler, ideal for hot or cold drinks on the go.',
-    stock: 100
-  },
-  {
-    id: 24,
-    name: '6OZ SPLASH PARTY TUMBLER',
-    price: 18.99,
-    image: 'https://picsum.photos/400/400?random=24',
-    series: 'splash-party',
-    capacity: '6oz',
-    category: 'tumbler',
-    description: '6oz splash party style tumbler, perfect for small drinks and shots.',
-    stock: 100
-  },
-  
-  // 其他系列
-  {
-    id: 25,
-    name: '24OZ CLASSIC STYLE BOTTLE',
-    price: 31.99,
-    image: 'https://picsum.photos/400/400?random=25',
-    series: 'classic',
-    capacity: '24oz',
-    category: 'bottle',
-    description: '24oz classic style water bottle with timeless design, perfect for everyday use.',
-    stock: 100
-  },
-  {
-    id: 26,
-    name: '16OZ CLASSIC STYLE TUMBLER',
-    price: 22.99,
-    image: 'https://picsum.photos/400/400?random=26',
-    series: 'classic',
-    capacity: '16oz',
-    category: 'tumbler',
-    description: '16oz classic style tumbler, ideal for any occasion.',
-    stock: 100
-  },
-  {
-    id: 27,
-    name: '20OZ SPORT STYLE BOTTLE',
-    price: 28.99,
-    image: 'https://picsum.photos/400/400?random=27',
-    series: 'sport',
-    capacity: '20oz',
-    category: 'bottle',
-    description: '20oz sport style water bottle, perfect for workouts and active lifestyles.',
-    stock: 100
-  },
-  {
-    id: 28,
-    name: '10OZ SPORT STYLE TUMBLER',
-    price: 19.99,
-    image: 'https://picsum.photos/400/400?random=28',
-    series: 'sport',
-    capacity: '10oz',
-    category: 'tumbler',
-    description: '10oz sport style tumbler, great for post-workout drinks.',
-    stock: 100
-  },
-  {
-    id: 29,
-    name: '50OZ CLASSIC WINE CHILLER',
-    price: 38.99,
-    image: 'https://picsum.photos/400/400?random=29',
-    series: 'classic',
-    capacity: '50oz',
-    category: 'wine-chiller',
-    description: '50oz classic style wine chiller, perfect for any wine collection.',
-    stock: 100
-  },
-  {
-    id: 30,
-    name: '6OZ CLASSIC STYLE TUMBLER',
-    price: 16.99,
-    image: 'https://picsum.photos/400/400?random=30',
-    series: 'classic',
-    capacity: '6oz',
-    category: 'tumbler',
-    description: '6oz classic style tumbler, ideal for small servings of hot or cold drinks.',
+    name: 'Pearl Handle Large Flask',
+    price: 39.99,
+    image: '/images/products/product-16.jpg',
+    series: 'luxury-premium',
+    capacity: '32oz',
+    category: 'large-tumbler',
+    description: 'Pearl handle design with elegant and noble luxury texture. An excellent gift choice.',
     stock: 100
   }
 ];
@@ -349,7 +201,7 @@ let users = [
     id: 1,
     name: "Admin User",
     email: "admin@ticore.com",
-    password: "admin123", // 明文密码用于测试
+    password: "admin123",
     phone: "1234567890",
     addresses: []
   }
@@ -364,7 +216,22 @@ let carts = [];
 // 产品相关操作
 const productOperations = {
   findAll: (options = {}) => {
-    const where = options.where || {};
+    // 支持 Sequelize 风格: findAll({ where: {...}, order: [...], limit: N })
+    // 也支持简单调用: findAll({...}) 或 findAll()
+    let where = {};
+    let order = null;
+    let limit = null;
+    
+    if (options.where || options.order || options.limit) {
+      // Sequelize 风格
+      where = options.where || {};
+      order = options.order;
+      limit = options.limit;
+    } else {
+      // 简单调用: 第一个参数就是 where 条件
+      where = options || {};
+    }
+    
     let filtered = products.filter(product => {
       for (const key in where) {
         if (product[key] !== where[key]) {
@@ -374,8 +241,9 @@ const productOperations = {
       return true;
     });
     
-    if (options.order) {
-      for (const [field, direction] of options.order) {
+    // 处理排序
+    if (order && Array.isArray(order)) {
+      for (const [field, direction] of order) {
         filtered.sort((a, b) => {
           if (a[field] < b[field]) return direction === 'ASC' ? -1 : 1;
           if (a[field] > b[field]) return direction === 'ASC' ? 1 : -1;
@@ -384,8 +252,9 @@ const productOperations = {
       }
     }
     
-    if (options.limit) {
-      filtered = filtered.slice(0, options.limit);
+    // 处理限制
+    if (limit && limit > 0) {
+      filtered = filtered.slice(0, limit);
     }
     
     return Promise.resolve(filtered);
@@ -423,7 +292,15 @@ const productOperations = {
 // 用户相关操作
 const userOperations = {
   findOne: (options = {}) => {
-    const where = options.where || options;
+    // 支持 Sequelize 风格: findOne({ where: {...} })
+    // 也支持简单调用: findOne({...})
+    let where = {};
+    if (options.where) {
+      where = options.where;
+    } else {
+      where = options || {};
+    }
+    
     const user = users.find(user => {
       for (const key in where) {
         if (user[key] !== where[key]) {
@@ -468,7 +345,15 @@ const orderOperations = {
     return Promise.resolve(newOrder);
   },
   findAll: (options = {}) => {
-    const where = options.where || {};
+    // 支持 Sequelize 风格: findAll({ where: {...} })
+    // 也支持简单调用: findAll({...})
+    let where = {};
+    if (options.where) {
+      where = options.where;
+    } else {
+      where = options || {};
+    }
+    
     return Promise.resolve(orders.filter(order => {
       for (const key in where) {
         if (order[key] !== where[key]) {
@@ -495,7 +380,15 @@ const orderOperations = {
 // 购物车相关操作
 const cartOperations = {
   findOne: (options = {}) => {
-    const where = options.where || options;
+    // 支持 Sequelize 风格: findOne({ where: {...} })
+    // 也支持简单调用: findOne({...})
+    let where = {};
+    if (options.where) {
+      where = options.where;
+    } else {
+      where = options || {};
+    }
+    
     const cart = carts.find(cart => {
       for (const key in where) {
         if (cart[key] !== where[key]) {

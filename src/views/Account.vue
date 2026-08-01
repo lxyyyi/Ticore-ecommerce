@@ -145,6 +145,8 @@
 </template>
 
 <script>
+import request from '../api/config';
+
 export default {
   name: 'Account',
   data() {
@@ -221,7 +223,7 @@ export default {
           
           // 从后端获取用户信息
           try {
-            const response = await fetch('http://localhost:5000/api/users/profile', {
+            const response = await request('/api/users/profile', {
               headers: {
                 'Authorization': `Bearer ${token}`
               }
@@ -281,11 +283,10 @@ export default {
     async updateProfile() {
       try {
         const token = localStorage.getItem('token')
-        const response = await fetch('http://localhost:5000/api/users/profile', {
+        const response = await request('/api/users/profile', {
           method: 'PUT',
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             name: this.profile.name,
@@ -314,7 +315,7 @@ export default {
             headers['Authorization'] = `Bearer ${token}`
           }
           
-          const response = await fetch('http://localhost:5000/api/orders', {
+          const response = await request('/api/orders', {
             headers: headers
           })
           
@@ -400,7 +401,7 @@ export default {
       try {
         const token = localStorage.getItem('token')
         try {
-          const response = await fetch('http://localhost:5000/api/users/addresses', {
+          const response = await request('/api/users/addresses', {
             headers: {
               'Authorization': `Bearer ${token}`
             }

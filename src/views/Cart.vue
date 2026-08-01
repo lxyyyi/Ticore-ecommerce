@@ -25,7 +25,7 @@
                   <img :src="product.image" :alt="product.name" class="product-image">
                 </div>
                 <h4 class="product-name">{{ product.name }}</h4>
-                <p class="product-price">{{ product.price }}</p>
+                <p class="product-price">${{ product.price }} USD</p>
               </router-link>
               <button class="add-to-cart" @click="addToCart(product)">Add to Bag</button>
             </div>
@@ -34,64 +34,82 @@
       </div>
       
       <div v-else class="cart-content">
+        <!-- Left: Cart Items -->
         <div class="cart-items">
+          <!-- Select All Header -->
           <div class="cart-header">
             <label class="select-all">
-              <input type="checkbox" v-model="selectAll" @change="toggleSelectAll">
-              <span>{{ selectAll ? 'Deselect All' : 'Select All' }}</span>
+              <input type="checkbox" v-model="selectAll">
+              <span>Select All</span>
             </label>
-            <span class="selected-count">{{ selectedItems.length }} items selected</span>
+            <span class="selected-count" v-if="selectedItems.length > 0">
+              {{ selectedItems.length }} item{{ selectedItems.length > 1 ? 's' : '' }} selected
+            </span>
           </div>
-          
+
+          <!-- Cart Item List -->
           <div class="cart-item" v-for="item in cartItems" :key="item.id">
+            <!-- Checkbox -->
             <div class="item-checkbox">
               <input type="checkbox" v-model="selectedItems" :value="item.id">
             </div>
+
+            <!-- Product Image -->
             <div class="item-image">
               <router-link :to="`/product/${item.id}`">
                 <img :src="item.image" :alt="item.name">
               </router-link>
             </div>
+
+            <!-- Product Info -->
             <div class="item-details">
               <h3 class="item-name">{{ item.name }}</h3>
-              <p class="item-price">${{ parseFloat(item.price).toFixed(2) }} USD</p>
               <div class="item-specs" v-if="item.series || item.capacity">
-                <span>{{ item.series?.charAt(0).toUpperCase() + item.series?.slice(1) }}</span>
-                <span v-if="item.series && item.capacity">|</span>
-                <span>{{ item.capacity }}</span>
+                <span v-if="item.series">{{ item.series.charAt(0).toUpperCase() + item.series.slice(1) }}</span>
+                <span v-if="item.series && item.capacity" class="spec-sep">|</span>
+                <span v-if="item.capacity">{{ item.capacity }}</span>
               </div>
-              <div class="item-quantity">
-                <button class="quantity-btn" @click="updateQuantity(item.id, item.quantity - 1)" :disabled="item.quantity <= 1">
-                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="12" height="2" rx="1" fill="currentColor"/>
-                  </svg>
-                </button>
-                <span class="quantity">{{ item.quantity }}</span>
-                <button class="quantity-btn" @click="updateQuantity(item.id, item.quantity + 1)">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M6 2V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M2 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </button>
+              <p class="item-unit-price">${{ parseFloat(item.price).toFixed(2) }} each</p>
+            </div>
+
+            <!-- Quantity Controller -->
+            <div class="item-quantity">
+              <button class="quantity-btn" @click="updateQuantity(item.id, item.quantity - 1)" :disabled="item.quantity <= 1">
+                <svg width="12" height="2" viewBox="0 0 12 2" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="12" height="2" rx="1" fill="currentColor"/>
+                </svg>
+              </button>
+              <span class="quantity">{{ item.quantity }}</span>
+              <button class="quantity-btn" @click="updateQuantity(item.id, item.quantity + 1)">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 2V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M2 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Subtotal + Delete -->
+            <div class="item-right">
+              <div class="item-total">
+                <p class="subtotal-price">${{ (parseFloat(item.price) * item.quantity).toFixed(2) }} USD</p>
               </div>
+              <button class="remove-item" @click="removeItem(item.id)" aria-label="Remove item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
             </div>
-            <div class="item-total">
-              <p>${{ (parseFloat(item.price) * item.quantity).toFixed(2) }} USD</p>
-            </div>
-            <button class="remove-item" @click="removeItem(item.id)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"/>
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-              </svg>
-            </button>
           </div>
-          
+
+          <!-- Remove Selected -->
           <button v-if="selectedItems.length > 0" class="remove-selected" @click="removeSelectedItems">
-            Remove {{ selectedItems.length }} Selected Items
+            Remove {{ selectedItems.length }} Selected Item{{ selectedItems.length > 1 ? 's' : '' }}
           </button>
         </div>
         
+        <!-- Right: Order Summary -->
         <div class="cart-summary">
           <h3>Order Summary</h3>
           <div class="summary-item">
@@ -115,7 +133,7 @@
             <span>${{ total.toFixed(2) }} USD</span>
           </div>
           <button class="checkout-btn" @click="proceedToCheckout">Check Out</button>
-          <router-link to="/catalog" class="continue-shopping">Continue Shopping</router-link>
+          <router-link to="/catalog" class="continue-shopping-btn">Continue Shopping</router-link>
         </div>
       </div>
     </div>
@@ -123,6 +141,8 @@
 </template>
 
 <script>
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'Cart',
   data() {
@@ -132,21 +152,21 @@ export default {
       recommendedProducts: [
         {
           id: 1,
-          name: '50OZ MEDITERRANEAN WINE CHILLER',
-          price: 39.99,
-          image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20mediterranean%20style%20retro%20design&image_size=square'
+          name: 'Striped Star Thermal Flask',
+          price: 26.99,
+          image: getProductImage('/images/products/product-1.jpg')
         },
         {
           id: 2,
-          name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-          price: 32.99,
-          image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20water%20bottle%20mediterranean%20style%20retro%20design&image_size=square'
+          name: 'Fruit Party Straw Cup',
+          price: 29.99,
+          image: getProductImage('/images/products/product-2.jpg')
         },
         {
           id: 5,
-          name: '50OZ ASHSTONE WINE CHILLER',
-          price: 39.99,
-          image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stainless%20steel%20wine%20chiller%20ashstone%20style%20modern%20design&image_size=square'
+          name: 'Ballet Lace Bow Thermal Flask',
+          price: 27.99,
+          image: getProductImage('/images/products/product-5.jpg')
         }
       ],
       currency: 'USD',
@@ -189,11 +209,10 @@ export default {
   },
   methods: {
     loadCart() {
-      // 直接从本地存储加载购物车数据
       const cart = localStorage.getItem('cart')
       if (cart) {
         try {
-          this.cartItems = JSON.parse(cart) || []
+          this.cartItems = (JSON.parse(cart) || []).map(item => ({ ...item, image: getProductImage(item.image) }))
         } catch (error) {
           console.error('Error parsing cart data:', error)
           this.cartItems = []
@@ -204,11 +223,9 @@ export default {
     },
     updateQuantity(id, quantity) {
       if (quantity < 0) return
-      
       const item = this.cartItems.find(item => item.id === id)
       if (item) {
         if (quantity === 0) {
-          // 数量为0时移除商品
           this.removeItem(id)
         } else {
           item.quantity = quantity
@@ -230,41 +247,21 @@ export default {
       this.saveCart()
     },
     saveCart() {
-      // 保存到本地存储
       localStorage.setItem('cart', JSON.stringify(this.cartItems))
-      // 触发购物车数量更新
       this.$emit('update-cart')
-      // 触发全局事件
       window.dispatchEvent(new Event('update-cart'))
     },
     addToCart(product) {
-      // 获取当前购物车
       const cart = JSON.parse(localStorage.getItem('cart') || '[]')
-      
-      // 检查商品是否已在购物车中
       const existingItem = cart.find(item => item.id === product.id)
-      
       if (existingItem) {
-        // 增加数量
         existingItem.quantity++
       } else {
-        // 添加新商品
-        cart.push({
-          ...product,
-          quantity: 1
-        })
+        cart.push({ ...product, quantity: 1 })
       }
-      
-      // 保存到localStorage
       localStorage.setItem('cart', JSON.stringify(cart))
-      
-      // 重新加载购物车
       this.loadCart()
-      
-      // 触发购物车数量更新
       this.$emit('update-cart')
-      
-      // 使用 Toast 提示
       if (window.showToast) {
         window.showToast(`${product.name} added to cart!`, 'success', 3000)
       } else {
@@ -275,7 +272,6 @@ export default {
       this.currency = currency
     },
     proceedToCheckout() {
-      // 跳转到结算页面
       this.$router.push('/checkout')
     }
   }
@@ -297,6 +293,7 @@ export default {
   letter-spacing: -0.02em;
 }
 
+/* === Empty Cart === */
 .empty-cart {
   text-align: center;
   padding: 80px 0;
@@ -315,19 +312,17 @@ export default {
   margin-bottom: 15px;
   color: #1d1d1f;
   font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
 .empty-cart p {
   font-size: 1.1rem;
   color: #86868b;
   margin-bottom: 40px;
-  line-height: 1.5;
 }
 
-.continue-shopping {
+.empty-cart .continue-shopping {
   display: inline-block;
-  padding: 16px;
+  padding: 16px 40px;
   background: #0071e3;
   color: white;
   text-decoration: none;
@@ -336,16 +331,16 @@ export default {
   font-size: 1.1rem;
   transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   margin-bottom: 60px;
-  min-width: 200px;
   text-align: center;
 }
 
-.continue-shopping:hover {
+.empty-cart .continue-shopping:hover {
   background: #0077ed;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
 }
 
+/* === Recommended Products === */
 .recommended-products {
   margin-top: 60px;
 }
@@ -356,7 +351,6 @@ export default {
   color: #1d1d1f;
   font-weight: 500;
   text-align: center;
-  letter-spacing: -0.01em;
 }
 
 .product-grid {
@@ -370,7 +364,6 @@ export default {
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  position: relative;
 }
 
 .product-card:hover {
@@ -410,13 +403,11 @@ export default {
   font-weight: 500;
   color: #1d1d1f;
   text-align: center;
-  line-height: 1.4;
 }
 
 .product-price {
   padding: 0 20px 20px;
   color: #86868b;
-  font-weight: 400;
   text-align: center;
   font-size: 0.95rem;
 }
@@ -430,56 +421,101 @@ export default {
   cursor: pointer;
   font-weight: 500;
   font-size: 0.95rem;
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border-radius: 0;
+  transition: all 0.3s ease;
 }
 
 .add-to-cart:hover {
   background: #0077ed;
 }
 
+/* === Cart Content Layout === */
 .cart-content {
   display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 60px;
+  grid-template-columns: 1fr 360px;
+  gap: 50px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
+/* === Cart Items (Left Panel) === */
 .cart-items {
   background: white;
   border-radius: 12px;
-  padding: 40px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 35px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
+/* Select All Header */
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 10px;
+}
+
+.select-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #1d1d1f;
+  font-weight: 500;
+}
+
+.select-all input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0071e3;
+  cursor: pointer;
+}
+
+.selected-count {
+  font-size: 0.85rem;
+  color: #86868b;
+  font-weight: 400;
+}
+
+/* === Cart Item Row === */
 .cart-item {
   display: grid;
-  grid-template-columns: 140px 1fr 120px;
-  gap: 30px;
-  padding: 30px 0;
+  grid-template-columns: auto 100px 1fr auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 25px 0;
   border-bottom: 1px solid #f5f5f7;
-  transition: all 0.3s ease;
+  transition: background 0.3s ease;
 }
 
-.cart-item:last-child {
+.cart-item:last-of-type {
   border-bottom: none;
 }
 
 .cart-item:hover {
-  background: rgba(0, 0, 0, 0.01);
-  transform: translateX(5px);
+  background: rgba(0, 0, 0, 0.015);
 }
 
+/* Checkbox */
+.item-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0071e3;
+  cursor: pointer;
+}
+
+/* Product Image */
 .item-image {
-  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
   overflow: hidden;
-  border-radius: 8px;
 }
 
 .item-image img {
   width: 100%;
-  height: 120px;
+  height: 100%;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
@@ -488,31 +524,51 @@ export default {
   transform: scale(1.05);
 }
 
-.item-details h3 {
-  font-size: 1.1rem;
-  margin-bottom: 12px;
-  color: #1d1d1f;
+/* Product Details */
+.item-details {
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 1.05rem;
   font-weight: 500;
+  color: #1d1d1f;
+  margin-bottom: 6px;
   line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.item-price {
+.item-specs {
+  font-size: 0.85rem;
   color: #86868b;
-  margin-bottom: 20px;
-  font-size: 0.95rem;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.spec-sep {
+  color: #d2d2d7;
+}
+
+.item-unit-price {
+  font-size: 0.85rem;
+  color: #aeaeb2;
+}
+
+/* Quantity Controller */
 .item-quantity {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 12px;
 }
 
 .quantity-btn {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #d2d2d7;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid #d2d2d7;
   background: white;
   cursor: pointer;
   display: flex;
@@ -520,276 +576,402 @@ export default {
   justify-content: center;
   border-radius: 50%;
   color: #1d1d1f;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .quantity-btn:hover:not(:disabled) {
-  background: #f5f5f7;
-  border-color: #1d1d1f;
+  background: #0071e3;
+  border-color: #0071e3;
+  color: white;
+  transform: scale(1.08);
+}
+
+.quantity-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .quantity-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
 .quantity {
-  min-width: 40px;
+  min-width: 32px;
   text-align: center;
-  font-weight: 500;
+  font-weight: 600;
   color: #1d1d1f;
+  font-size: 1rem;
 }
 
-.remove-item {
-  background: rgba(255, 59, 48, 0.08);
-  border: 1px solid rgba(255, 59, 48, 0.3);
-  color: #ff3b30;
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  padding: 8px 16px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.remove-item:hover {
-  background: rgba(255, 59, 48, 0.15);
-  border-color: rgba(255, 59, 48, 0.5);
-  color: #ff3b30;
-  transform: translateY(-1px);
+/* Right Side: Subtotal + Delete */
+.item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 110px;
 }
 
 .item-total {
   text-align: right;
-  font-weight: 600;
-  color: #1d1d1f;
-  font-size: 1.1rem;
-  align-self: center;
 }
 
+.subtotal-price {
+  font-weight: 700;
+  color: #1d1d1f;
+  font-size: 1.1rem;
+}
+
+/* Delete Icon Button */
+.remove-item {
+  background: none;
+  border: none;
+  color: #aeaeb2;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.remove-item:hover {
+  color: #ff3b30;
+  background: rgba(255, 59, 48, 0.08);
+  transform: scale(1.1);
+}
+
+.remove-item:active {
+  transform: scale(0.95);
+}
+
+/* Remove Selected Button */
+.remove-selected {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid #d2d2d7;
+  color: #86868b;
+  border-radius: 980px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.remove-selected:hover {
+  background: #fff5f5;
+  border-color: #ff3b30;
+  color: #ff3b30;
+}
+
+/* === Order Summary (Right Panel) === */
 .cart-summary {
   background: white;
   border-radius: 12px;
-  padding: 40px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 35px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   position: sticky;
   top: 120px;
+  height: fit-content;
 }
 
 .cart-summary h3 {
   font-size: 1.3rem;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
   color: #1d1d1f;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .summary-item {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   color: #86868b;
   font-size: 0.95rem;
+}
+
+.summary-item.discount span:last-child {
+  color: #34c759;
 }
 
 .summary-total {
   display: flex;
   justify-content: space-between;
-  margin-top: 30px;
-  padding-top: 30px;
-  border-top: 1px solid #f5f5f7;
-  font-weight: 600;
-  font-size: 1.2rem;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #f0f0f0;
+  font-weight: 700;
+  font-size: 1.3rem;
   color: #1d1d1f;
 }
 
-.checkout-btn,
-.cart-summary .continue-shopping {
+.checkout-btn {
   width: 100%;
-  padding: 16px;
+  padding: 15px;
   background: #0071e3;
   color: white;
   border: none;
   border-radius: 980px;
-  font-weight: 500;
-  font-size: 1.1rem;
+  font-weight: 600;
+  font-size: 1.05rem;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  margin-top: 40px;
-  margin-bottom: 20px;
+  margin-top: 30px;
   text-align: center;
+}
+
+.checkout-btn:hover {
+  background: #0077ed;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 113, 227, 0.35);
+}
+
+.checkout-btn:active {
+  transform: translateY(0);
+}
+
+.continue-shopping-btn {
   display: block;
+  width: 100%;
+  padding: 15px;
+  background: white;
+  color: #1d1d1f;
+  border: 1.5px solid #d2d2d7;
+  border-radius: 980px;
+  font-weight: 500;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  margin-top: 12px;
+  text-align: center;
   text-decoration: none;
 }
 
-.checkout-btn:hover,
-.cart-summary .continue-shopping:hover {
-  background: #0077ed;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+.continue-shopping-btn:hover {
+  border-color: #0071e3;
+  color: #0071e3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.15);
 }
 
+/* === Animations === */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 0.7; transform: translateY(0); }
+}
+
+/* === Responsive: Tablet & Mobile (<=992px) === */
+@media (max-width: 992px) {
+  .cart-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
   }
-  to {
-    opacity: 0.7;
-    transform: translateY(0);
+
+  .cart-summary {
+    position: static;
   }
 }
 
+/* === Responsive: Mobile (<=768px) === */
 @media (max-width: 768px) {
   .cart {
     padding: 60px 0;
   }
-  
+
   .page-title {
     font-size: 2rem;
     margin-bottom: 40px;
   }
-  
-  .empty-cart {
-    padding: 60px 0;
-  }
-  
-  .cart-content {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-  
+
   .cart-items {
-    padding: 30px;
+    padding: 20px;
   }
-  
+
   .cart-item {
-    grid-template-columns: 100px 1fr;
-    gap: 20px;
+    grid-template-columns: auto 80px 1fr;
+    grid-template-rows: auto auto;
+    gap: 12px 15px;
     padding: 20px 0;
   }
-  
-  .item-total {
+
+  /* Checkbox: top-left */
+  .item-checkbox {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  /* Image: middle-left */
+  .item-image {
+    width: 80px;
+    height: 80px;
+    grid-row: 1 / 3;
     grid-column: 2;
+  }
+
+  /* Details: top-right */
+  .item-details {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .item-name {
+    font-size: 0.95rem;
+    white-space: normal;
+  }
+
+  /* Quantity: bottom-left, spanning under image */
+  .item-quantity {
+    grid-row: 2;
+    grid-column: 3;
+    justify-content: flex-start;
+  }
+
+  /* Right section: bottom full width */
+  .item-right {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid #f5f5f7;
+  }
+
+  .item-total {
     text-align: left;
-    margin-top: 15px;
   }
-  
+
+  .subtotal-price {
+    font-size: 1rem;
+  }
+
+  .remove-item {
+    padding: 8px;
+  }
+
   .cart-summary {
-    position: static;
-    padding: 30px;
+    padding: 25px;
   }
-  
+
+  .checkout-btn,
+  .continue-shopping-btn {
+    padding: 13px;
+    font-size: 1rem;
+  }
+
   .product-grid {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 30px;
   }
-  
-  .continue-shopping {
-    padding: 12px 24px;
-    font-size: 0.9rem;
-  }
-  
-  .checkout-btn {
-    padding: 14px;
-    font-size: 1rem;
-  }
 }
 
+/* === Responsive: Small Mobile (<=480px) === */
 @media (max-width: 480px) {
   .cart {
     padding: 40px 0;
   }
-  
+
   .page-title {
     font-size: 1.8rem;
   }
-  
+
   .cart-items {
-    padding: 20px;
+    padding: 15px;
   }
-  
+
   .cart-item {
-    grid-template-columns: 80px 1fr;
-    gap: 15px;
+    gap: 10px 12px;
+    padding: 18px 0;
   }
-  
-  .item-image img {
-    height: 100px;
+
+  .item-image {
+    width: 70px;
+    height: 70px;
   }
-  
-  .item-details h3 {
-    font-size: 1rem;
+
+  .item-name {
+    font-size: 0.9rem;
   }
-  
+
+  .item-specs,
+  .item-unit-price {
+    font-size: 0.8rem;
+  }
+
+  .quantity-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .quantity {
+    min-width: 28px;
+    font-size: 0.9rem;
+  }
+
+  .subtotal-price {
+    font-size: 0.95rem;
+  }
+
   .product-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Dark Mode Support */
+/* === Dark Mode Support === */
 @media (prefers-color-scheme: dark) {
   .cart {
-    background: var(--color-gray-200);
+    background: #1c1c1e;
   }
-  
+
   .page-title {
-    color: var(--color-gray-900);
+    color: #f5f5f7;
   }
-  
-  .empty-cart h2,
-  .empty-cart .product-name,
-  .empty-cart .recommended-products h3 {
-    color: var(--color-gray-900);
-  }
-  
-  .empty-cart p,
-  .empty-cart .product-price {
-    color: var(--color-gray-500);
-  }
-  
-  .cart-content {
-    background: transparent;
-  }
-  
+
   .cart-items,
   .cart-summary,
   .product-card {
-    background: var(--color-gray-100);
+    background: #2c2c2e;
   }
-  
+
   .cart-item {
-    border-bottom-color: var(--color-gray-300);
+    border-bottom-color: #3a3a3c;
   }
-  
-  .item-details h3,
-  .item-total,
-  .quantity,
+
+  .item-name,
+  .subtotal-price,
   .cart-summary h3,
   .summary-total {
-    color: var(--color-gray-900);
+    color: #f5f5f7;
   }
-  
-  .item-price,
-  .summary-item {
-    color: var(--color-gray-500);
+
+  .item-specs,
+  .item-unit-price,
+  .summary-item,
+  .selected-count {
+    color: #aeaeb2;
   }
-  
+
+  .quantity {
+    color: #f5f5f7;
+  }
+
   .quantity-btn {
-    background: var(--color-gray-200);
-    border-color: var(--color-gray-400);
-    color: var(--color-gray-900);
+    background: #3a3a3c;
+    border-color: #48484a;
+    color: #f5f5f7;
   }
-  
-  .quantity-btn:hover:not(:disabled) {
-    background: var(--color-gray-300);
+
+  .select-all {
+    color: #f5f5f7;
   }
-  
-  .cart-item:hover {
-    background: rgba(255, 255, 255, 0.02);
+
+  .continue-shopping-btn {
+    background: #2c2c2e;
+    color: #f5f5f7;
+    border-color: #48484a;
   }
 }
 </style>

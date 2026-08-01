@@ -18,7 +18,7 @@
               <div class="order-item-product" v-for="item in order.items" :key="item.id">
                 <img v-if="item.image" :src="item.image" :alt="item.name" class="product-image" @error="item.image = ''">
                 <div class="product-info">
-                  <h4 class="product-name">{{ item.name }}</h4>
+                  <h4 class="product-name" @click="goToProduct(item.id)">{{ item.name }}</h4>
                   <p class="product-quantity">Quantity: {{ item.quantity }}</p>
                 </div>
                 <div class="product-price">${{ item.price }} USD</div>
@@ -29,8 +29,8 @@
                 Total: <span class="total-amount">${{ order.total }} USD</span>
               </div>
               <div class="order-actions">
-                <button class="action-btn view-btn">View Details</button>
-                <button class="action-btn reorder-btn">Reorder</button>
+                <button class="action-btn view-btn" @click="viewDetails(order.id)">View Details</button>
+                <button class="action-btn reorder-btn" @click="reorder(order)">Reorder</button>
               </div>
             </div>
           </div>
@@ -46,6 +46,8 @@
 </template>
 
 <script>
+import request from '../api/config'
+import { getProductImage } from '../utils/productImages';
 export default {
   name: 'Orders',
   data() {
@@ -63,7 +65,7 @@ export default {
         console.log('Token:', token)
         if (token) {
           try {
-            const response = await fetch('http://localhost:5000/api/orders', {
+            const response = await request('/api/orders', {
               headers: {
                 'Authorization': `Bearer ${token}`
               }
@@ -82,7 +84,7 @@ export default {
                 date: order.created_at ? new Date(order.created_at).toISOString().split('T')[0] : order.date,
                 status: order.status,
                 total: order.total,
-                items: order.items || []
+                items: (order.items || []).map(item => ({ ...item, image: getProductImage(item.image) }))
               }))
             } else {
               this.orders = []
@@ -112,7 +114,7 @@ export default {
     },
     loadLocalOrders() {
       console.log('Loading local orders')
-      this.orders = [
+      const fallback = [
         {
           id: '1001',
           date: '2026-03-15',
@@ -121,17 +123,17 @@ export default {
           items: [
             {
               id: 1,
-              name: '50OZ MEDITERRANEAN WINE CHILLER',
-              price: '39.99',
+              name: 'Striped Star Thermal Flask',
+              price: '26.99',
               quantity: 1,
-              image: ''
+              image: '/images/products/product-1.jpg'
             },
             {
               id: 5,
-              name: '50OZ ASHSTONE WINE CHILLER',
-              price: '38.99',
+              name: 'Ballet Lace Bow Thermal Flask',
+              price: '27.99',
               quantity: 1,
-              image: ''
+              image: '/images/products/product-5.jpg'
             }
           ]
         },
@@ -143,15 +145,45 @@ export default {
           items: [
             {
               id: 2,
-              name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-              price: '32.99',
+              name: 'Fruit Party Straw Cup',
+              price: '29.99',
               quantity: 1,
-              image: ''
+              image: '/images/products/product-2.jpg'
             }
           ]
         }
       ]
+      this.orders = fallback.map(order => ({
+        ...order,
+        items: order.items.map(item => ({ ...item, image: getProductImage(item.image) }))
+      }))
       console.log('Local orders loaded:', this.orders)
+    },
+    viewDetails(orderId) {
+      this.$router.push(`/account/orders/${orderId}`)
+    },
+    reorder(order) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]')
+      order.items.forEach(item => {
+        const existing = cart.find(ci => ci.id === item.id)
+        if (existing) {
+          existing.quantity += item.quantity
+        } else {
+          cart.push({
+            id: item.id,
+            name: item.name,
+            price: parseFloat(item.price),
+            image: item.image || getProductImage('/images/products/product-' + item.id + '.jpg'),
+            quantity: item.quantity
+          })
+        }
+      })
+      localStorage.setItem('cart', JSON.stringify(cart))
+      window.dispatchEvent(new CustomEvent('update-cart'))
+      this.$router.push('/catalog')
+    },
+    goToProduct(productId) {
+      this.$router.push(`/product/${productId}`)
     }
   }
 }
@@ -173,7 +205,7 @@ export default {
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .order-item {
@@ -252,6 +284,12 @@ export default {
   font-size: 1rem;
   margin-bottom: 5px;
   color: #333;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.product-info h4:hover {
+  color: #F5A623;
 }
 
 .product-quantity {
@@ -288,29 +326,52 @@ export default {
 }
 
 .action-btn {
-  padding: 8px 16px;
+  padding: 10px 20px;
   border: 1px solid #333;
   background: white;
   color: #333;
-  border-radius: 4px;
+  border-radius: 9999px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 .action-btn:hover {
   background: #333;
   color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.action-btn:active {
+  transform: translateY(0);
 }
 
 .view-btn {
-  background: #333;
+  background: #2D2D2D;
   color: white;
-  border-color: #333;
+  border-color: #2D2D2D;
 }
 
 .view-btn:hover {
-  background: #555;
+  background: #F5A623;
+  border-color: #F5A623;
+  color: white;
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.3);
+}
+
+.reorder-btn {
+  background: white;
+  color: #2D2D2D;
+  border-color: #2D2D2D;
+}
+
+.reorder-btn:hover {
+  background: #2D2D2D;
+  color: white;
 }
 
 .orders-empty {

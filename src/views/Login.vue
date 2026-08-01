@@ -51,6 +51,8 @@
 </template>
 
 <script>
+import request from '../api/config';
+
 export default {
   name: 'Login',
   data() {
@@ -65,11 +67,8 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await fetch('http://localhost:5000/api/users/login', {
+        const response = await request('/api/users/login', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
           body: JSON.stringify(this.loginForm)
         })
         const data = await response.json()

@@ -467,6 +467,176 @@ window.difyChatbotConfig = {
 --radius-full: 9999px;
 ```
 
+## 部署上线指南
+
+### 架构概览
+```
+用户浏览器 → Nginx(80/443) → Vue 前端(SPA)
+                          → Express 后端(5000) → MySQL 数据库
+                          → Dify 客服服务(8080)
+```
+
+### 方式一：一键脚本部署（推荐 Ubuntu 服务器）
+
+```bash
+# 1. 购买云服务器（阿里云/腾讯云 AWS/Google Cloud），选择 Ubuntu 22.04
+# 2. SSH 连接服务器
+ssh root@your_server_ip
+
+# 3. 执行一键部署脚本
+wget -O deploy.sh https://raw.githubusercontent.com/opoprosenba/Ticore-Website/main/deploy/deploy.sh
+chmod +x deploy.sh
+bash deploy.sh
+```
+
+### 方式二：手动部署
+
+#### 第一步：服务器环境准备
+```bash
+# 安装 Node.js 18
+curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+apt install -y nodejs
+
+# 安装 PM2 进程管理器
+npm install -g pm2
+
+# 安装 Nginx
+apt install -y nginx
+
+# 安装 MySQL
+apt install -y mysql-server
+mysql_secure_installation
+```
+
+#### 第二步：获取代码并构建
+```bash
+cd /var/www
+git clone https://github.com/opoprosenba/Ticore-Website.git ticore
+cd ticore
+
+# 安装前端依赖并构建
+npm install
+npm run build
+
+# 安装后端依赖
+cd backend
+npm install
+cd ..
+```
+
+#### 第三步：配置环境变量
+```bash
+# 创建生产环境变量文件
+cat > backend/.env << 'EOF'
+PORT=5000
+DB_HOST=localhost
+DB_USER=ticore
+DB_PASSWORD=your_secure_password
+DB_NAME=ticore
+DB_PORT=3306
+JWT_SECRET=change_this_to_random_string
+NODE_ENV=production
+EOF
+```
+
+#### 第四步：配置 MySQL
+```bash
+mysql -u root -p << 'EOF'
+CREATE DATABASE IF NOT EXISTS ticore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'ticore'@'localhost' IDENTIFIED BY 'your_secure_password';
+GRANT ALL PRIVILEGES ON ticore.* TO 'ticore'@'localhost';
+FLUSH PRIVILEGES;
+EOF
+```
+
+#### 第五步：启动后端服务
+```bash
+# 使用 PM2 启动
+pm2 start ecosystem.config.js --env production
+pm2 save
+pm2 startup systemd
+
+# 查看状态
+pm2 list
+pm2 logs ticore-backend
+```
+
+#### 第六步：配置 Nginx
+```bash
+# 复制 Nginx 配置
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/ticore.conf
+
+# 修改域名
+sudo sed -i 's/yourdomain.com/yourdomain.com/g' /etc/nginx/conf.d/ticore.conf
+
+# 测试并重载
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+#### 第七步：配置 SSL（HTTPS）
+```bash
+# 使用 Let's Encrypt 免费证书
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+```
+
+#### 第八步：配置 Dify 客服
+```bash
+# ⚠️ Dify 不支持子路径部署，必须使用独立子域名
+# 1. DNS 解析：将 dify.yourdomain.com A 记录指向服务器 IP
+# 2. Nginx 已在 deploy/nginx.conf 中配置 dify.yourdomain.com 反向代理
+# 3. 配置 SSL 证书：
+sudo certbot --nginx -d dify.yourdomain.com
+
+# 4. 修改 index.html 中的 Dify 配置：
+#    baseUrl: 'https://dify.yourdomain.com'
+#    src: 'https://dify.yourdomain.com/embed.min.js'
+```
+
+### 常用运维命令
+```bash
+# 后端服务管理
+pm2 list                          # 查看服务状态
+pm2 logs ticore-backend           # 查看实时日志
+pm2 restart ticore-backend        # 重启后端
+pm2 stop ticore-backend           # 停止后端
+
+# Nginx 管理
+sudo systemctl status nginx       # 查看 Nginx 状态
+sudo nginx -t                     # 测试配置
+sudo systemctl reload nginx       # 重载配置
+
+# 数据库管理
+mysql -u ticore -p                # 连接数据库
+mysqldump -u ticore -p ticore > backup.sql  # 备份
+mysql -u ticore -p ticore < backup.sql      # 恢复
+
+# 日志查看
+tail -f logs/backend-error.log    # 后端错误日志
+tail -f /var/log/nginx/access.log # Nginx 访问日志
+```
+
+### 项目文件说明
+```
+deploy/
+├── deploy.sh        # 一键部署脚本
+└── nginx.conf       # Nginx 生产环境配置
+
+ecosystem.config.js  # PM2 进程管理配置
+
+.env.development     # 开发环境变量
+.env.production      # 生产环境变量
+.env.example         # 环境变量模板
+
+src/api/config.js    # 统一 API 请求配置（自动切换环境）
+```
+
+### 开发与生产环境切换
+- **开发环境**：`npm run dev` → Vite 3000端口 + 代理到后端5000端口
+- **生产构建**：`npm run build` → 输出到 `dist/` 目录
+- **环境变量**：`VITE_API_BASE_URL` 控制前端 API 地址
+
 ## 浏览器支持
 
 - Chrome (推荐)

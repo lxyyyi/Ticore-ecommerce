@@ -111,6 +111,8 @@
 </template>
 
 <script>
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'Checkout',
   data() {
@@ -158,7 +160,7 @@ export default {
       const cart = localStorage.getItem('cart')
       if (cart) {
         try {
-          this.cartItems = JSON.parse(cart) || []
+          this.cartItems = (JSON.parse(cart) || []).map(item => ({ ...item, image: getProductImage(item.image) }))
         } catch (error) {
           console.error('Error parsing cart data:', error)
           this.cartItems = []

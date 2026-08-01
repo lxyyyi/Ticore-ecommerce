@@ -5,11 +5,6 @@
       <div class="container">
         <div class="header-top">
           <router-link to="/" class="logo">
-            <div class="logo-icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-              </svg>
-            </div>
             <span class="logo-text">TICORE</span>
           </router-link>
           
@@ -27,8 +22,9 @@
             
             <div class="user-menu">
               <button class="action-btn" @click="toggleUserMenu" aria-label="User menu">
-                <svg viewBox="0 0 24 24" width="20" height="20">
-                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
                 </svg>
               </button>
               <div class="user-dropdown" v-if="showUserMenu">
@@ -44,22 +40,37 @@
             </div>
             
             <router-link to="/cart" class="action-btn cart-btn" aria-label="Shopping cart">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
               <span class="cart-count" v-if="cartCount > 0">{{ cartCount }}</span>
             </router-link>
             
             <button class="action-btn menu-btn" @click="toggleMobileMenu" aria-label="Menu">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path v-if="!mobileMenuOpen" d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path v-else d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <template v-if="!mobileMenuOpen">
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <line x1="3" y1="12" x2="21" y2="12"/>
+                  <line x1="3" y1="18" x2="21" y2="18"/>
+                </template>
+                <template v-else>
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </template>
               </svg>
             </button>
           </div>
         </div>
         
         <div v-if="mobileMenuOpen" class="mobile-nav">
+          <button class="mobile-nav-close" @click="mobileMenuOpen = false" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
           <nav>
             <ul>
               <li><router-link to="/" class="nav-link" @click="mobileMenuOpen = false">Home</router-link></li>
@@ -81,8 +92,8 @@
     </main>
     
     <button v-show="showBackToTop" class="back-to-top" @click="scrollToTop">
-      <svg viewBox="0 0 24 24" width="20" height="20">
-        <path d="M7 14l5-5 5 5H7z"/>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"/>
       </svg>
     </button>
     
@@ -91,11 +102,6 @@
         <div class="footer-content">
           <div class="footer-section">
             <div class="footer-brand">
-              <div class="logo-icon footer-logo-icon">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
-              </div>
               <h3 class="footer-title">TICORE</h3>
             </div>
             <p class="footer-text">RETRO BOHEMIAN. ELEGANCE VIBE.</p>
@@ -136,25 +142,27 @@
             <h4 class="footer-subtitle">Follow Us</h4>
             <div class="social-links">
               <a href="https://instagram.com/ticore.sg" target="_blank" class="social-link" aria-label="Instagram">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
               </a>
               <a href="#" class="social-link" aria-label="Twitter">
-                <svg viewBox="0 0 24 24" width="18" height="18">
-                  <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
                 </svg>
               </a>
               <a href="#" class="social-link" aria-label="Facebook">
-                <svg viewBox="0 0 24 24" width="18" height="18">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
                 </svg>
               </a>
               <a href="#" class="social-link" aria-label="Pinterest">
-                <svg viewBox="0 0 24 24" width="18" height="18">
-                  <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.64 6.8c-.15 1.58-.8 3.1-1.8 4.16-.94 1.02-2.23 1.7-3.68 1.78-.67.03-1.35-.16-1.9-.46-.52-.3-.93-.75-1.12-1.3-.19-.55-.1-1.17.21-1.68.31-.51.85-.85 1.45-.91.13 1.83 1.47 3.35 3.25 3.35.65 0 1.26-.24 1.73-.66.47-.42.73-.97.73-1.57 0-.87-.54-1.67-1.38-2.05-.18-.09-.37-.14-.57-.14-.33 0-.65.11-.92.32-.27.2-.48.47-.6.78-.13.32-.19.67-.17 1.02.05 1.13.9 2.06 1.98 2.06.53 0 1.03-.22 1.41-.58.38-.36.61-.86.61-1.41 0-1.24-.94-2.25-2.12-2.25-.58 0-1.11.22-1.53.58-.42.36-.76.85-.93 1.43-.08.28-.06.57.06.83.12.26.34.46.6.56.26.1.55.08.8-.05.87-.43 1.44-1.31 1.44-2.28 0-.54-.23-1.04-.62-1.43-.39-.39-.9-.62-1.45-.62-.66 0-1.26.26-1.73.7-.47.44-.82 1.04-1 1.71-.18.67-.09 1.37.24 1.98.33.61.87 1.11 1.54 1.41.67.3 1.41.45 2.17.45 1.69 0 3.26-.69 4.49-1.89 1.23-1.2 1.91-2.81 1.91-4.53 0-.74-.12-1.45-.35-2.12-.23-.67-.57-1.27-1-1.78-.43-.51-.97-.92-1.61-1.18z"/>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M8 12c0-2.21 1.79-4 4-4s4 1.79 4 4-1.79 4-4 4"/>
+                  <line x1="12" y1="8" x2="12" y2="16"/>
                 </svg>
               </a>
             </div>
@@ -347,133 +355,93 @@ export default {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-gray-200);
+  background: var(--color-surface-alt);
 }
 
 .header {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: transparent;
   position: sticky;
   top: 0;
-  z-index: var(--z-index-dropdown);
-  transition: all var(--transition-normal) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: var(--z-dropdown);
+  transition: all var(--transition-base);
 }
 
 .header-scrolled {
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-nav);
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0;
-  transition: all var(--transition-normal) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  padding: 20px 0;
+  transition: all var(--transition-base);
 }
 
 .header-scrolled .header-top {
-  padding: 8px 0;
+  padding: 12px 0;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
   text-decoration: none;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-base);
 }
 
 .logo:hover {
   transform: scale(1.02);
 }
 
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  background: linear-gradient(135deg, var(--color-primary), #5856d6);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.3);
-  transition: all var(--transition-normal);
-}
-
-.header-scrolled .logo-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.logo-icon svg {
-  width: 16px;
-  height: 16px;
-  fill: white;
-}
-
-.logo:hover .logo-icon {
-  transform: rotate(5deg);
-  box-shadow: 0 4px 16px rgba(0, 113, 227, 0.4);
-}
-
 .logo-text {
-  font-size: 1.25rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-gray-900);
-  letter-spacing: 0.5px;
-  transition: all var(--transition-normal);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: var(--weight-extrabold);
+  color: var(--color-text-primary);
+  letter-spacing: 0.08em;
+  transition: all var(--transition-base);
 }
 
 .header-scrolled .logo-text {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
 }
 
 .nav ul {
   display: flex;
   list-style: none;
-  gap: 28px;
+  gap: 4px;
   margin: 0;
   padding: 0;
 }
 
 .nav-link {
   text-decoration: none;
-  color: var(--color-gray-900);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
   font-size: var(--font-size-sm);
   letter-spacing: 0.01em;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-base);
   position: relative;
-  padding: 6px 0;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
 }
 
 .nav-link:hover {
+  background: var(--color-primary-50);
   color: var(--color-primary);
 }
 
-.nav-link::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: var(--color-primary);
-  border-radius: 1px;
-  transform: translateX(-50%);
-  transition: width var(--transition-normal);
-}
-
-.nav-link:hover::before {
-  width: 100%;
+.nav-link:active {
+  transform: scale(0.97);
+  transition: all 0.1s ease;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .action-btn {
@@ -481,21 +449,25 @@ export default {
   border: none;
   cursor: pointer;
   padding: 10px;
-  border-radius: var(--radius-md);
-  color: var(--color-gray-900);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
   transition: all var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .action-btn:hover {
-  background: rgba(0, 113, 227, 0.08);
+  background: var(--color-primary-50);
+  color: var(--color-primary);
   transform: translateY(-1px);
 }
 
 .action-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.95);
+  transition: all 0.1s ease;
 }
 
 .user-menu {
@@ -506,14 +478,14 @@ export default {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  background: var(--color-gray-100);
+  background: var(--color-surface);
   box-shadow: var(--shadow-lg);
   border-radius: var(--radius-lg);
   padding: 8px 0;
   min-width: 180px;
-  z-index: var(--z-index-modal);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  animation: dropdownIn var(--transition-normal) ease-out;
+  z-index: var(--z-modal);
+  border: 1px solid var(--color-border-light);
+  animation: dropdownIn var(--transition-base) ease-out;
 }
 
 @keyframes dropdownIn {
@@ -531,19 +503,20 @@ export default {
   display: block;
   padding: 10px 20px;
   text-decoration: none;
-  color: var(--color-gray-900);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
   transition: all var(--transition-fast);
 }
 
 .dropdown-link:hover {
-  background: rgba(0, 113, 227, 0.05);
+  background: var(--color-primary-50);
   color: var(--color-primary);
 }
 
 .dropdown-divider {
   height: 1px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--color-border-light);
   margin: 8px 0;
 }
 
@@ -553,33 +526,44 @@ export default {
 
 .cart-count {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: -4px;
+  right: -4px;
   background: var(--color-primary);
   color: white;
   border-radius: var(--radius-full);
-  min-width: 22px;
-  height: 22px;
-  font-size: 11px;
-  font-weight: var(--font-weight-semibold);
+  min-width: 20px;
+  height: 20px;
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  font-family: var(--font-body);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
-  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.4);
-  animation: cartPulse var(--transition-normal);
+  padding: 0 5px;
+  box-shadow: 0 2px 8px rgba(245, 166, 35, 0.4);
+  animation: cartPulse 2s ease-in-out infinite;
 }
 
 @keyframes cartPulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
+  50% { transform: scale(1.12); }
+}
+
+.menu-btn {
+  display: none;
 }
 
 .mobile-nav {
-  background: var(--color-gray-100);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding: 16px 0;
-  animation: slideDown var(--transition-normal) ease-out;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-surface);
+  z-index: var(--z-modal);
+  overflow-y: auto;
+  padding: 80px 0 20px;
+  animation: slideDown 0.3s ease-out;
 }
 
 @keyframes slideDown {
@@ -595,14 +579,44 @@ export default {
 
 .mobile-nav nav ul {
   flex-direction: column;
-  gap: 8px;
-  padding: 0;
+  gap: 4px;
+  padding: 0 24px;
 }
 
 .mobile-nav .nav-link {
   display: block;
-  padding: 12px 0;
+  padding: 14px 20px;
+  font-family: var(--font-body);
   font-size: var(--font-size-base);
+  border-radius: var(--radius-full);
+}
+
+.mobile-nav-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  background: var(--color-primary-50);
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  z-index: 1000;
+}
+
+.mobile-nav-close:hover {
+  background: var(--color-primary);
+  color: white;
+  transform: rotate(90deg);
+}
+
+.mobile-nav-close:active {
+  transform: scale(0.9);
 }
 
 .back-to-top {
@@ -611,29 +625,29 @@ export default {
   right: 30px;
   width: 48px;
   height: 48px;
-  background: var(--color-gray-900);
-  color: var(--color-gray-100);
+  background: var(--color-primary);
+  color: white;
   border: none;
   border-radius: var(--radius-full);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: var(--z-index-dropdown);
+  z-index: var(--z-dropdown);
   box-shadow: var(--shadow-lg);
-  transition: all var(--transition-normal);
+  transition: all var(--transition-base);
   opacity: 0;
   transform: translateY(20px);
 }
 
 .back-to-top:hover {
-  background: var(--color-primary);
+  background: var(--color-primary-hover);
   transform: translateY(-2px);
 }
 
 .back-to-top:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.3);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.3);
 }
 
 .back-to-top.show {
@@ -648,7 +662,7 @@ export default {
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity var(--transition-normal) ease;
+  transition: opacity var(--transition-base) ease;
 }
 
 .fade-enter-from,
@@ -657,9 +671,9 @@ export default {
 }
 
 .footer {
-  background: var(--color-gray-100);
+  background: var(--color-surface-alt);
   padding: 60px 0 30px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .footer-content {
@@ -672,46 +686,46 @@ export default {
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-bottom: 16px;
 }
 
-.footer-logo-icon {
-  width: 32px;
-  height: 32px;
-}
-
 .footer-title {
-  font-size: 1.25rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-gray-900);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: var(--weight-extrabold);
+  color: var(--color-text-primary);
+  letter-spacing: 0.08em;
   margin: 0;
 }
 
 .footer-text {
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  color: var(--color-gray-500);
+  color: var(--color-text-tertiary);
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .footer-desc {
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
 .footer-text-sm {
+  font-family: var(--font-body);
   font-size: var(--font-size-xs);
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   margin-bottom: 12px;
 }
 
 .footer-subtitle {
+  font-family: var(--font-heading);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-gray-900);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 16px;
@@ -728,8 +742,9 @@ export default {
 }
 
 .footer-links a {
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   text-decoration: none;
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
   transition: all var(--transition-fast);
 }
@@ -746,18 +761,18 @@ export default {
 .social-link {
   width: 36px;
   height: 36px;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--color-border-light);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-gray-700);
+  color: var(--color-text-secondary);
   text-decoration: none;
   transition: all var(--transition-fast);
 }
 
 .social-link:hover {
-  background: rgba(0, 113, 227, 0.1);
+  background: var(--color-primary-50);
   color: var(--color-primary);
   transform: translateY(-2px);
 }
@@ -770,18 +785,19 @@ export default {
 
 .newsletter-input {
   padding: 12px 16px;
-  border: 1px solid var(--color-gray-400);
-  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  background: var(--color-gray-200);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
   transition: all var(--transition-fast);
 }
 
 .newsletter-input:focus {
   outline: none;
   border-color: var(--color-primary);
-  background: var(--color-gray-100);
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.15);
 }
 
 .newsletter-btn {
@@ -789,9 +805,10 @@ export default {
   background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -805,7 +822,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding-top: 24px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--color-border-light);
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -821,8 +838,9 @@ export default {
 }
 
 .footer-copyright {
+  font-family: var(--font-body);
   font-size: var(--font-size-xs);
-  color: var(--color-gray-500);
+  color: var(--color-text-tertiary);
   margin: 0;
 }
 
@@ -832,8 +850,9 @@ export default {
 }
 
 .footer-link-sm {
+  font-family: var(--font-body);
   font-size: var(--font-size-xs);
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
@@ -848,12 +867,13 @@ export default {
 }
 
 .payment-icon {
+  font-family: var(--font-body);
   font-size: 10px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-gray-500);
-  background: rgba(0, 0, 0, 0.05);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-tertiary);
+  background: var(--color-border-light);
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 @media (max-width: 768px) {
@@ -861,12 +881,35 @@ export default {
     display: none;
   }
   
+  .menu-btn {
+    display: flex;
+  }
+  
   .header-top {
-    padding: 10px 0;
+    padding: 12px 0;
   }
   
   .action-btn {
     padding: 8px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  
+  .mobile-nav {
+    top: 0;
+    padding: 80px 0 20px;
+  }
+  
+  .mobile-nav nav ul {
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 24px;
+  }
+  
+  .mobile-nav .nav-link {
+    display: block;
+    padding: 14px 20px;
+    font-size: var(--font-size-base);
   }
   
   .main {
@@ -878,6 +921,7 @@ export default {
   }
   
   .footer-content {
+    grid-template-columns: 1fr;
     gap: 30px;
   }
   
@@ -889,6 +933,11 @@ export default {
   .footer-bottom-right {
     flex-direction: column;
     gap: 12px;
+  }
+  
+  .footer-links-inline {
+    flex-wrap: wrap;
+    justify-content: center;
   }
   
   .newsletter-btn {
@@ -905,15 +954,21 @@ export default {
 
 @media (max-width: 480px) {
   .header-top {
-    padding: 8px 0;
+    padding: 10px 0;
   }
   
   .logo-text {
+    font-size: 1.25rem;
+  }
+  
+  .header-scrolled .logo-text {
     font-size: 1.1rem;
   }
   
   .action-btn {
     padding: 6px;
+    min-width: 36px;
+    min-height: 36px;
   }
   
   .action-btn svg {
@@ -931,133 +986,109 @@ export default {
   }
   
   .cart-count {
-    min-width: 20px;
-    height: 20px;
-    font-size: 10px;
-    top: -6px;
-    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    font-size: 9px;
+    top: -2px;
+    right: -2px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .app {
-    background: var(--color-gray-200);
-  }
-  
-  .header {
-    background: rgba(29, 29, 31, 0.85);
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-  
-  .header-scrolled {
-    background: rgba(29, 29, 31, 0.98);
+@media (max-width: 320px) {
+  .header-top {
+    padding: 8px 0;
   }
   
   .logo-text {
-    color: var(--color-gray-900);
-  }
-  
-  .nav-link {
-    color: var(--color-gray-900);
-  }
-  
-  .nav-link:hover {
-    color: var(--color-primary);
+    font-size: 1.1rem;
   }
   
   .action-btn {
-    color: var(--color-gray-900);
+    padding: 4px;
+    min-width: 32px;
+    min-height: 32px;
   }
   
-  .action-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+  .action-btn svg {
+    width: 16px;
+    height: 16px;
   }
   
   .mobile-nav {
-    background: var(--color-gray-100);
-    border-top-color: rgba(255, 255, 255, 0.08);
+    padding: 70px 0 20px;
   }
   
   .mobile-nav .nav-link {
-    color: var(--color-gray-900);
+    padding: 12px 18px;
+    font-size: var(--font-size-sm);
   }
   
-  .user-dropdown {
-    background: var(--color-gray-100);
-    border-color: rgba(255, 255, 255, 0.08);
+  .mobile-nav-close {
+    width: 40px;
+    height: 40px;
+    top: 12px;
+    right: 12px;
   }
   
-  .dropdown-link {
-    color: var(--color-gray-900);
-  }
-  
-  .dropdown-link:hover {
-    background: rgba(0, 113, 227, 0.1);
-    color: var(--color-primary);
-  }
-  
-  .dropdown-divider {
-    background: rgba(255, 255, 255, 0.08);
+  .main {
+    padding: 16px 0;
   }
   
   .footer {
-    background: var(--color-gray-100);
-    border-top-color: rgba(255, 255, 255, 0.08);
+    padding: 30px 0 16px;
   }
   
-  .footer-title {
-    color: var(--color-gray-900);
+  .footer-content {
+    gap: 20px;
   }
   
-  .footer-subtitle {
-    color: var(--color-gray-900);
-  }
-  
-  .footer-links a {
-    color: var(--color-gray-600);
-  }
-  
-  .footer-links a:hover {
-    color: var(--color-primary);
-  }
-  
-  .social-link {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--color-gray-800);
-  }
-  
-  .social-link:hover {
-    background: rgba(0, 113, 227, 0.2);
-    color: var(--color-primary);
-  }
-  
-  .newsletter-input {
-    background: var(--color-gray-200);
-    color: var(--color-gray-900);
-    border-color: var(--color-gray-400);
-  }
-  
-  .newsletter-input:focus {
-    border-color: var(--color-primary);
-    background: var(--color-gray-100);
-  }
-  
-  .footer-copyright {
-    color: var(--color-gray-500);
-  }
-  
-  .footer-link-sm {
-    color: var(--color-gray-600);
-  }
-  
-  .payment-icon {
-    color: var(--color-gray-500);
-    background: rgba(255, 255, 255, 0.05);
+  .footer-section {
+    padding: 0 8px;
   }
   
   .back-to-top {
-    background: var(--color-gray-800);
-    color: var(--color-gray-100);
+    width: 36px;
+    height: 36px;
+    bottom: 16px;
+    right: 16px;
+  }
+  
+  .cart-count {
+    min-width: 16px;
+    height: 16px;
+    font-size: 8px;
+    top: -2px;
+    right: -2px;
+  }
+  
+  .newsletter-form {
+    gap: 6px;
+  }
+  
+  .newsletter-input {
+    padding: 10px 12px;
+    font-size: var(--font-size-xs);
+  }
+  
+  .newsletter-btn {
+    padding: 10px;
+    font-size: var(--font-size-xs);
+  }
+  
+  .footer-bottom {
+    padding-top: 16px;
+  }
+  
+  .footer-bottom-right {
+    gap: 8px;
+  }
+  
+  .footer-links-inline {
+    gap: 10px;
+  }
+  
+  .payment-icons {
+    gap: 6px;
   }
 }
 </style>

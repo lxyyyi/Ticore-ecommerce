@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 
 // Load environment variables
 dotenv.config();
@@ -11,6 +12,9 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve static files (images, etc.)
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Import database connection
 const { sequelize, testConnection } = require('./config/db');

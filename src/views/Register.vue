@@ -62,6 +62,8 @@
 </template>
 
 <script>
+import request from '../api/config';
+
 export default {
   name: 'Register',
   data() {
@@ -84,11 +86,8 @@ export default {
       }
       
       try {
-        const response = await fetch('http://localhost:5000/api/users/register', {
+        const response = await request('/api/users/register', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
           body: JSON.stringify(this.registerForm)
         })
         const data = await response.json()

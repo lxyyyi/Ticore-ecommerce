@@ -101,6 +101,7 @@
 </template>
 
 <script>
+import request from '../api/config'
 export default {
   name: 'Payment',
   data() {
@@ -196,7 +197,7 @@ export default {
           }
           
           // 调用后端API创建订单
-          const response = await fetch('http://localhost:5000/api/orders', {
+          const response = await request('/api/orders', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'

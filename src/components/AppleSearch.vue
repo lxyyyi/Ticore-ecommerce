@@ -196,18 +196,17 @@ export default {
       debounceTimer: null,
       // 快速链接数据
       quickLinks: [
-        { id: 1, text: 'Mediterranean Collection', url: '/catalog?series=mediterranean' },
-        { id: 2, text: 'Ashstone Collection', url: '/catalog?series=ashstone' },
-        { id: 3, text: 'Wine Chillers', url: '/catalog?category=wine-chiller' },
-        { id: 4, text: 'Water Bottles', url: '/catalog?category=bottle' },
+        { id: 1, text: 'Summer Cool Collection', url: '/catalog?series=summer-cool' },
+        { id: 2, text: 'Hot Girl Collection', url: '/catalog?series=sweet-cool' },
+        { id: 3, text: 'Elegant Floral Collection', url: '/catalog?series=elegant-floral' },
+        { id: 4, text: 'Fantasy Theme Collection', url: '/catalog?series=fantasy-theme' },
         { id: 5, text: 'Tumblers', url: '/catalog?category=tumbler' },
-        { id: 6, text: 'New Arrivals', url: '/catalog?sort=newest' },
-        { id: 7, text: 'Best Sellers', url: '/catalog?sort=popular' },
-        { id: 8, text: 'On Sale', url: '/catalog?filter=sale' },
-        { id: 9, text: 'My Account', url: '/account' },
-        { id: 10, text: 'Order History', url: '/account/orders' },
-        { id: 11, text: 'Shopping Cart', url: '/cart' },
-        { id: 12, text: 'Contact Us', url: '/contact' }
+        { id: 6, text: 'Straw Cups', url: '/catalog?category=straw-cup' },
+        { id: 7, text: 'New Arrivals', url: '/catalog?sort=newest' },
+        { id: 8, text: 'My Account', url: '/account' },
+        { id: 9, text: 'Order History', url: '/account/orders' },
+        { id: 10, text: 'Shopping Cart', url: '/cart' },
+        { id: 11, text: 'Contact Us', url: '/contact' }
       ],
       // 过滤后的链接
       filteredLinks: [],
@@ -215,10 +214,10 @@ export default {
       searchHistory: [],
       // 热门搜索
       trendingSearches: [
-        { id: 1, text: 'Wine Chiller', count: 120 },
-        { id: 2, text: 'Water Bottle', count: 98 },
-        { id: 3, text: 'Mediterranean', count: 85 },
-        { id: 4, text: 'Ashstone', count: 76 },
+        { id: 1, text: 'Thermal Flask', count: 120 },
+        { id: 2, text: 'Straw Cup', count: 98 },
+        { id: 3, text: 'Summer Cool', count: 85 },
+        { id: 4, text: 'Hot Girl', count: 76 },
         { id: 5, text: 'Tumbler', count: 65 }
       ],
       // 搜索建议
@@ -835,7 +834,7 @@ export default {
 .clear-history-btn {
   background: none;
   border: none;
-  color: #0071e3;
+  color: #F5A623;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -845,7 +844,7 @@ export default {
 }
 
 .clear-history-btn:hover {
-  background: rgba(0, 113, 227, 0.1);
+  background: rgba(245, 166, 35, 0.1);
 }
 
 /* 搜索列表 */
@@ -884,8 +883,8 @@ export default {
 
 /* 选中状态 */
 .search-item.selected {
-  background: rgba(0, 113, 227, 0.1);
-  color: #0071e3;
+  background: rgba(245, 166, 35, 0.1);
+  color: #F5A623;
 }
 
 /* 项图标 */
@@ -896,7 +895,7 @@ export default {
 }
 
 .search-item.selected .item-icon {
-  color: #0071e3;
+  color: #F5A623;
 }
 
 /* 项文本 */
@@ -962,7 +961,7 @@ export default {
 
 /* 关键词高亮样式 */
 :deep(.highlight) {
-  color: #0071e3;
+  color: #F5A623;
   font-weight: 600;
 }
 
@@ -998,7 +997,7 @@ export default {
 
 .reset-search-btn {
   padding: 10px 24px;
-  background: #0071e3;
+  background: #F5A623;
   color: white;
   border: none;
   border-radius: 8px;
@@ -1010,9 +1009,9 @@ export default {
 }
 
 .reset-search-btn:hover {
-  background: #0066cc;
+  background: #E89A1C;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
 }
 
 /* 搜索项进入/离开动画 */

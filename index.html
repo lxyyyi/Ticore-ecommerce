@@ -82,10 +82,12 @@
       }
       
       // ========== 3. 构建配置 ==========
+      // ⚠️ 上线部署时：将 baseUrl 和下方 embed.min.js 的 src
+      //    从 http://localhost 改为 https://dify.yourdomain.com
       window.difyChatbotConfig = {
         token: 'JFqg73kRLwyX9rcf',
         // 开发环境：http://localhost
-        // 生产环境：替换为你的公网域名（HTTPS）
+        // 生产环境：https://dify.yourdomain.com
         baseUrl: 'http://localhost',
         inputs: {
           // 传入页面来源，客服后台可查看用户浏览页面
@@ -198,6 +200,7 @@
     </script>
     
     <!-- Dify Embed Script -->
+    <!-- ⚠️ 上线时改为 https://dify.yourdomain.com/embed.min.js -->
     <script
       src="http://localhost/embed.min.js"
       id="JFqg73kRLwyX9rcf"

@@ -40,7 +40,7 @@
             </ul>
           </div>
           <div class="feature-image">
-            <img src="https://picsum.photos/600/400?random=60" alt="Office Feature" loading="lazy">
+            <img src="/images/products/office.svg" alt="Office Feature" loading="lazy">
           </div>
         </div>
       </div>
@@ -49,6 +49,9 @@
 </template>
 
 <script>
+import request from '../api/config';
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'Office',
   data() {
@@ -62,50 +65,19 @@ export default {
   methods: {
     async loadOfficeProducts() {
       try {
-        const response = await fetch('http://localhost:5000/api/products?category=bottle')
+        const response = await request('/api/products?category=bottle')
         const data = await response.json()
-        this.officeProducts = data
+        this.officeProducts = data.map(item => ({ ...item, image: getProductImage(item.image) }))
       } catch (error) {
         console.error('Error loading office products:', error)
         // 使用本地数据作为备份
-        this.officeProducts = [
-          {
-            id: 2,
-            name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-            price: 32.99,
-            image: 'https://picsum.photos/400/400?random=21',
-            series: 'mediterranean',
-            capacity: '24oz',
-            category: 'bottle'
-          },
-          {
-            id: 3,
-            name: '16OZ MEDITERRANEAN STYLE BOTTLE',
-            price: 26.99,
-            image: 'https://picsum.photos/400/400?random=22',
-            series: 'mediterranean',
-            capacity: '16oz',
-            category: 'bottle'
-          },
-          {
-            id: 6,
-            name: '24OZ ASHSTONE FLIP LID BOTTLE',
-            price: 32.99,
-            image: 'https://picsum.photos/400/400?random=25',
-            series: 'ashstone',
-            capacity: '24oz',
-            category: 'bottle'
-          },
-          {
-            id: 9,
-            name: '20OZ BAROQUE STYLE BOTTLE',
-            price: 29.99,
-            image: 'https://picsum.photos/400/400?random=28',
-            series: 'baroque',
-            capacity: '20oz',
-            category: 'bottle'
-          }
+        const fallback = [
+          { id: 8, name: 'Spring Garden Ceramic Mug', price: 19.99, image: '/images/products/product-8.jpg', series: 'elegant-floral', capacity: '12oz', category: 'mug' },
+          { id: 10, name: 'Classic Polka Dot Flask', price: 22.99, image: '/images/products/product-10.jpg', series: 'classic-minimalist', capacity: '16oz', category: 'tumbler' },
+          { id: 11, name: 'Quilted Diamond Pattern Flask', price: 25.99, image: '/images/products/product-11.jpg', series: 'classic-minimalist', capacity: '16oz', category: 'tumbler' },
+          { id: 16, name: 'Pearl Handle Large Flask', price: 39.99, image: '/images/products/product-16.jpg', series: 'luxury-premium', capacity: '32oz', category: 'large-tumbler' }
         ]
+        this.officeProducts = fallback.map(p => ({ ...p, image: getProductImage(p.image) }))
       }
     },
     addToCart(product) {
@@ -161,7 +133,7 @@ export default {
 }
 
 .hero {
-  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://picsum.photos/1200/600?random=61');
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/products/hero-3.svg');
   background-size: cover;
   background-position: center;
   color: white;

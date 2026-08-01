@@ -250,6 +250,8 @@
 </template>
 
 <script>
+import request from '../api/config';
+
 export default {
   name: 'Profile',
   data() {
@@ -311,7 +313,7 @@ export default {
       try {
         const token = localStorage.getItem('token')
         if (token) {
-          const response = await fetch('http://localhost:5000/api/users/profile', {
+          const response = await request('/api/users/profile', {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -352,7 +354,7 @@ export default {
       try {
         const token = localStorage.getItem('token')
         if (token) {
-          const response = await fetch('http://localhost:5000/api/users/order-stats', {
+          const response = await request('/api/users/order-stats', {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -381,7 +383,7 @@ export default {
       try {
         const token = localStorage.getItem('token')
         if (token) {
-          const response = await fetch('http://localhost:5000/api/users/addresses', {
+          const response = await request('/api/users/addresses', {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -440,10 +442,9 @@ export default {
       try {
         const token = localStorage.getItem('token')
         if (token) {
-          const response = await fetch('http://localhost:5000/api/users/profile', {
+          const response = await request('/api/users/profile', {
             method: 'PUT',
             headers: {
-              'Authorization': `Bearer ${token}`,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify(this.user)
@@ -467,10 +468,9 @@ export default {
       try {
         const token = localStorage.getItem('token')
         if (token) {
-          const response = await fetch('http://localhost:5000/api/users/change-password', {
+          const response = await request('/api/users/change-password', {
             method: 'PUT',
             headers: {
-              'Authorization': `Bearer ${token}`,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({

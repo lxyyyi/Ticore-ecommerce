@@ -1,10 +1,17 @@
 <template>
   <div class="home">
-    <!-- 苹果风格的英雄区轮播 -->
+    <!-- HERO CAROUSEL -->
     <section class="hero">
-      <div class="hero-carousel">
-        <div 
-          v-for="(slide, index) in slides" 
+      <div
+        class="hero-carousel"
+        @touchstart="handleTouchStart"
+        @touchmove="handleTouchMove"
+        @touchend="handleTouchEnd"
+        @mouseenter="pauseCarousel"
+        @mouseleave="resumeCarousel"
+      >
+        <div
+          v-for="(slide, index) in slides"
           :key="index"
           class="carousel-slide"
           :class="{ active: index === currentSlide }"
@@ -12,20 +19,20 @@
         >
           <div class="carousel-overlay"></div>
           <div class="container">
-            <div class="hero-content fade-in" :style="{ animationDelay: '0.3s' }">
+            <div class="hero-content" :key="'content-' + index" v-if="index === currentSlide">
               <h1 class="hero-title">{{ slide.title }}</h1>
               <h2 class="hero-subtitle">{{ slide.subtitle }}</h2>
               <div class="hero-buttons">
-                <router-link :to="slide.link" class="hero-link primary">{{ slide.primaryButton }}</router-link>
-                <router-link :to="slide.secondaryLink" class="hero-link secondary" v-if="slide.secondaryButton">{{ slide.secondaryButton }}</router-link>
+                <router-link :to="slide.link" class="hero-btn primary">{{ slide.primaryButton }}</router-link>
+                <router-link v-if="slide.secondaryButton" :to="slide.secondaryLink" class="hero-btn secondary">{{ slide.secondaryButton }}</router-link>
               </div>
             </div>
           </div>
         </div>
         <div class="carousel-indicators">
-          <button 
-            v-for="(slide, index) in slides" 
-            :key="index"
+          <button
+            v-for="(slide, index) in slides"
+            :key="'ind-' + index"
             class="indicator"
             :class="{ active: index === currentSlide }"
             @click="currentSlide = index"
@@ -34,16 +41,34 @@
         </div>
       </div>
     </section>
-    
-    <!-- 精选产品 -->
+
+    <!-- FEATURED PRODUCTS -->
     <section class="products">
       <div class="container">
         <h2 class="section-title scroll-animate">Featured Products</h2>
+        <p class="section-subtitle scroll-animate">Handpicked favorites this season</p>
+
+        <div class="filter-tabs scroll-animate">
+          <button
+            v-for="filter in seriesFilters"
+            :key="filter.value"
+            class="filter-tab"
+            :class="{ active: activeFilter === filter.value }"
+            @click="activeFilter = filter.value"
+          >{{ filter.label }}</button>
+        </div>
+
         <div class="product-grid">
-          <div class="product-card scroll-animate hover-scale" v-for="(product, index) in products" :key="product.id" :data-delay="index * 0.1">
+          <div
+            v-for="(product, index) in filteredProducts"
+            :key="product.id"
+            class="product-card scroll-animate"
+            :data-delay="(index * 0.1) + 0.3"
+          >
             <router-link :to="`/product/${product.id}`" class="product-link">
               <div class="product-image-container">
                 <img :src="product.image" :alt="product.name" class="product-image" loading="lazy">
+                <span class="series-tag" :style="{ background: getSeriesColor(product.series) }">{{ getSeriesLabel(product.series) }}</span>
                 <div class="product-overlay">
                   <button class="quick-add" @click.stop="addToCart(product)">Add to Cart</button>
                 </div>
@@ -55,111 +80,107 @@
             </router-link>
           </div>
         </div>
+
+        <div class="view-all-wrap scroll-animate">
+          <router-link to="/catalog" class="btn btn-primary btn-lg">View All Products</router-link>
+        </div>
       </div>
     </section>
-    
-    <!-- 使用场景 -->
-    <section class="scenes">
+
+    <!-- PRODUCT SERIES -->
+    <section class="series">
       <div class="container">
-        <h2 class="section-title scroll-animate">Our Story</h2>
-        <div class="scene-grid">
-          <div class="scene-card scroll-animate hover-scale" data-delay="0.1">
-            <router-link to="/beach" class="scene-link">
-              <div class="scene-image-container">
-                <img src="https://picsum.photos/600/400?random=10" alt="Beach Scene" loading="lazy">
-                <div class="scene-overlay"></div>
+        <h2 class="section-title scroll-animate">Explore Our Series</h2>
+
+        <div class="series-grid">
+          <div
+            v-for="(item, i) in seriesCards"
+            :key="item.title"
+            class="series-card scroll-animate"
+            :data-delay="i * 0.15"
+          >
+            <router-link :to="item.link" class="series-link">
+              <div class="series-image">
+                <img :src="item.image" :alt="item.title" loading="lazy">
               </div>
-              <div class="scene-content">
-                <h3>Beach</h3>
-                <p>Enjoy your favorite drinks at the beach with our durable and stylish drinkware.</p>
-                <span class="scene-link-text">Shop Collection →</span>
-              </div>
-            </router-link>
-          </div>
-          <div class="scene-card scroll-animate hover-scale" data-delay="0.2">
-            <router-link to="/home" class="scene-link">
-              <div class="scene-image-container">
-                <img src="https://picsum.photos/600/400?random=11" alt="Home Scene" loading="lazy">
-                <div class="scene-overlay"></div>
-              </div>
-              <div class="scene-content">
-                <h3>Home</h3>
-                <p>Elevate your home decor with our elegant and functional drinkware collection.</p>
-                <span class="scene-link-text">Shop Collection →</span>
-              </div>
-            </router-link>
-          </div>
-          <div class="scene-card scroll-animate hover-scale" data-delay="0.3">
-            <router-link to="/office" class="scene-link">
-              <div class="scene-image-container">
-                <img src="https://picsum.photos/600/400?random=12" alt="Office Scene" loading="lazy">
-                <div class="scene-overlay"></div>
-              </div>
-              <div class="scene-content">
-                <h3>Office</h3>
-                <p>Stay hydrated throughout the day with our sleek and professional drinkware.</p>
-                <span class="scene-link-text">Shop Collection →</span>
+              <div class="series-info">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <span class="shop-now">Shop Now →</span>
               </div>
             </router-link>
           </div>
         </div>
       </div>
     </section>
-    
-    <!-- 产品系列 -->
-    <section class="collections">
+
+    <!-- CORE ADVANTAGES -->
+    <section class="advantages">
       <div class="container">
-        <h2 class="section-title scroll-animate">Collections</h2>
-        <div class="collection-grid">
-          <div class="collection-card scroll-animate hover-scale" data-delay="0.1">
-            <div class="collection-image-container">
-              <img src="https://picsum.photos/600/400?random=13" alt="Mediterranean Series" loading="lazy">
-              <div class="collection-overlay"></div>
+        <h2 class="section-title scroll-animate">Why Choose TICORE</h2>
+
+        <div class="advantages-grid">
+          <div
+            v-for="(adv, i) in advantages"
+            :key="adv.title"
+            class="advantage-item scroll-animate"
+            :data-delay="i * 0.12"
+          >
+            <div class="advantage-icon" :style="{ background: adv.bg }">
+              <svg v-if="adv.icon === 'check'" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+              <svg v-else-if="adv.icon === 'thermometer'" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+              </svg>
+              <svg v-else-if="adv.icon === 'brush'" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
+                <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
+              </svg>
+              <svg v-else-if="adv.icon === 'droplet'" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
             </div>
-            <div class="collection-content">
-              <h3 class="collection-title">Mediterranean Series</h3>
-              <p class="collection-description">Inspired by the coastal beauty of the Mediterranean</p>
-              <router-link to="/catalog?series=mediterranean" class="collection-link">Shop Now</router-link>
-            </div>
-          </div>
-          <div class="collection-card scroll-animate hover-scale" data-delay="0.2">
-            <div class="collection-image-container">
-              <img src="https://picsum.photos/600/400?random=14" alt="Ashstone Series" loading="lazy">
-              <div class="collection-overlay"></div>
-            </div>
-            <div class="collection-content">
-              <h3 class="collection-title">Ashstone Series</h3>
-              <p class="collection-description">Modern and minimalist design for everyday use</p>
-              <router-link to="/catalog?series=ashstone" class="collection-link">Shop Now</router-link>
-            </div>
-          </div>
-          <div class="collection-card scroll-animate hover-scale" data-delay="0.3">
-            <div class="collection-image-container">
-              <img src="https://picsum.photos/600/400?random=15" alt="Baroque Series" loading="lazy">
-              <div class="collection-overlay"></div>
-            </div>
-            <div class="collection-content">
-              <h3 class="collection-title">Baroque Series</h3>
-              <p class="collection-description">Luxurious and ornate design for special occasions</p>
-              <router-link to="/catalog?series=baroque" class="collection-link">Shop Now</router-link>
-            </div>
+            <h3>{{ adv.title }}</h3>
+            <p>{{ adv.description }}</p>
           </div>
         </div>
       </div>
     </section>
-    
-    <!-- 品牌故事 -->
-    <section class="brand-story">
+
+    <!-- #TICOREDAILY CUSTOMER GALLERY -->
+    <section class="gallery">
       <div class="container">
-        <div class="brand-content">
-          <div class="brand-text scroll-animate">
-            <h2 class="brand-title">Designed with passion</h2>
-            <p class="brand-description">At TICORE, we believe that everyday objects should be both functional and beautiful. Our drinkware is crafted with the finest materials and attention to detail, ensuring that each piece not only serves its purpose but also adds elegance to your daily routine.</p>
-            <router-link to="/about" class="brand-link">Learn More →</router-link>
+        <h2 class="section-title scroll-animate">#TicoreDaily</h2>
+        <p class="section-subtitle scroll-animate">Real photos from real customers</p>
+
+        <div class="gallery-grid">
+          <div
+            v-for="(img, i) in galleryImages"
+            :key="img"
+            class="gallery-item scroll-animate"
+            :data-delay="(i * 0.1) + 0.2"
+          >
+            <img :src="img" :alt="`Customer photo ${i + 1}`" loading="lazy">
           </div>
-          <div class="brand-image scroll-animate" data-delay="0.2">
-            <img src="https://picsum.photos/600/400?random=16" alt="Brand Story" loading="lazy">
-          </div>
+        </div>
+
+        <div class="shop-look-wrap scroll-animate">
+          <router-link to="/catalog" class="shop-look-btn">Shop the Look</router-link>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter">
+      <div class="container">
+        <div class="newsletter-card scroll-animate">
+          <h2>Subscribe & Get 10% OFF Your First Order</h2>
+          <p>Be the first to know about new arrivals and exclusive offers</p>
+          <form class="newsletter-form" @submit.prevent="subscribe">
+            <input type="email" v-model="email" placeholder="Enter your email" class="newsletter-input" required>
+            <button type="submit" class="btn btn-primary btn-lg">Subscribe</button>
+          </form>
         </div>
       </div>
     </section>
@@ -167,6 +188,9 @@
 </template>
 
 <script>
+import request from '../api/config';
+import { getProductImage } from '../utils/productImages';
+
 export default {
   name: 'Home',
   data() {
@@ -175,51 +199,132 @@ export default {
       currentSlide: 0,
       carouselTimer: null,
       observer: null,
-      animatedElements: [],
+      touchStartX: 0,
+      touchMoveX: 0,
+      isPaused: false,
+      activeFilter: 'all',
+      email: '',
       slides: [
         {
-          title: 'RETRO BOHEMIAN.',
-          subtitle: 'ELEGANCE VIBE.',
-          image: 'https://picsum.photos/1200/600?random=1',
-          link: '/catalog',
-          primaryButton: 'Shop All',
-          secondaryLink: '/about',
-          secondaryButton: 'Learn More'
-        },
-        {
-          title: 'It\'s hydration time!',
-          subtitle: '24oz lockable flip-top insulated bottle',
-          image: 'https://picsum.photos/1200/600?random=2',
-          link: '/catalog?category=bottle',
+          title: 'Colorful Tumblers for Your Everyday Life',
+          subtitle: 'Multiple stylish series & colors available',
+          image: '/images/products/product-2.jpg',
+          link: '/catalog?series=straw-cup',
           primaryButton: 'Shop Now',
-          secondaryLink: '/product/2',
-          secondaryButton: 'Learn More'
-        },
-        {
-          title: 'Bright colors for a refreshing winter routine',
-          subtitle: 'Multiple color options',
-          image: 'https://picsum.photos/1200/600?random=3',
-          link: '/catalog?series=splash-party',
-          primaryButton: 'Shop Now',
-          secondaryLink: '/catalog?filter=colorful',
+          secondaryLink: '/catalog',
           secondaryButton: 'Explore Colors'
+        },
+        {
+          title: 'Hot Girl Collection is Here',
+          subtitle: 'Bold designs for the fearless you',
+          image: '/images/products/product-3.jpg',
+          link: '/catalog?series=sweet-cool',
+          primaryButton: 'Shop the Series',
+          secondaryLink: '/catalog',
+          secondaryButton: 'View All'
+        },
+        {
+          title: '24H Cold & Heat Preservation',
+          subtitle: 'Vacuum insulated. Built to last.',
+          image: '/images/products/product-12.jpg',
+          link: '/catalog?series=fantasy-theme',
+          primaryButton: 'Discover More',
+          secondaryLink: '/about',
+          secondaryButton: 'Why TICORE'
         }
+      ],
+      seriesFilters: [
+        { label: 'All', value: 'all' },
+        { label: 'Thermos Cup', value: 'tumbler' },
+        { label: 'Straw Cup', value: 'straw-cup' },
+        { label: 'Summer Series', value: 'summer-cool' },
+        { label: 'Hot Girl Series', value: 'sweet-cool' }
+      ],
+      seriesCards: [
+        {
+          title: 'Summer Cool',
+          description: 'Refreshing stripes and fruit patterns for sunny days',
+          image: '/images/products/product-1.jpg',
+          link: '/catalog?series=summer-cool'
+        },
+        {
+          title: 'Hot Girl',
+          description: 'Bold, vibrant designs that express your personality',
+          image: '/images/products/product-3.jpg',
+          link: '/catalog?series=sweet-cool'
+        },
+        {
+          title: 'Elegant Floral',
+          description: 'Refined floral designs for the sophisticated lifestyle',
+          image: '/images/products/product-7.jpg',
+          link: '/catalog?series=elegant-floral'
+        },
+        {
+          title: 'Fantasy Theme',
+          description: 'Magical designs from starry nights to desert adventures',
+          image: '/images/products/product-12.jpg',
+          link: '/catalog?series=fantasy-theme'
+        }
+      ],
+      advantages: [
+        {
+          icon: 'check',
+          title: '316 Food-grade Stainless Steel',
+          description: 'Premium material, safe and durable for everyday use',
+          bg: 'linear-gradient(135deg, #F5A623 0%, #E89A1C 100%)'
+        },
+        {
+          icon: 'thermometer',
+          title: '24H Cold & Heat Preservation',
+          description: 'Vacuum insulated to keep drinks cold or hot longer',
+          bg: 'linear-gradient(135deg, #FFD9B3 0%, #FFB3C1 100%)'
+        },
+        {
+          icon: 'brush',
+          title: 'Original Printed Pattern, No Peeling',
+          description: 'High-quality printing technology that lasts and lasts',
+          bg: 'linear-gradient(135deg, #A5D6A7 0%, #81C784 100%)'
+        },
+        {
+          icon: 'droplet',
+          title: 'Leak-proof & Portable Design',
+          description: 'Tight-sealed lids make it perfect for travel and daily carry',
+          bg: 'linear-gradient(135deg, #FFB3C1 0%, #FFC8D6 100%)'
+        }
+      ],
+      galleryImages: [
+        '/images/products/product-1.jpg',
+        '/images/products/product-2.jpg',
+        '/images/products/product-3.jpg',
+        '/images/products/product-4.jpg',
+        '/images/products/product-5.jpg',
+        '/images/products/product-6.jpg'
       ]
+    }
+  },
+  created() {
+    // 转换静态图片路径为 Vite 处理后的正确 URL
+    this.slides = this.slides.map(s => ({ ...s, image: getProductImage(s.image) }))
+    this.seriesCards = this.seriesCards.map(c => ({ ...c, image: getProductImage(c.image) }))
+    this.galleryImages = this.galleryImages.map(p => getProductImage(p))
+  },
+  computed: {
+    filteredProducts() {
+      if (this.activeFilter === 'all') {
+        return this.products
+      }
+      return this.products.filter(p => p.series === this.activeFilter)
     }
   },
   mounted() {
     this.loadProducts()
-    // 启动轮播
     this.startCarousel()
-    // 初始化滚动动画观察器
     this.initScrollAnimation()
   },
   beforeUnmount() {
-    // 清理轮播定时器
     if (this.carouselTimer) {
       clearInterval(this.carouselTimer)
     }
-    // 清理观察器
     if (this.observer) {
       this.observer.disconnect()
     }
@@ -248,115 +353,119 @@ export default {
     },
     startCarousel() {
       this.carouselTimer = setInterval(() => {
-        this.nextSlide()
+        if (!this.isPaused) {
+          this.nextSlide()
+        }
       }, 5000)
     },
     nextSlide() {
       this.currentSlide = (this.currentSlide + 1) % this.slides.length
     },
+    pauseCarousel() {
+      this.isPaused = true
+    },
+    resumeCarousel() {
+      this.isPaused = false
+    },
+    handleTouchStart(e) {
+      this.touchStartX = e.changedTouches[0].screenX
+    },
+    handleTouchMove(e) {
+      this.touchMoveX = e.changedTouches[0].screenX
+    },
+    handleTouchEnd() {
+      if (this.touchStartX !== this.touchMoveX) {
+        const diff = this.touchStartX - this.touchMoveX
+        if (Math.abs(diff) > 50) {
+          if (diff > 0) {
+            this.nextSlide()
+          } else {
+            this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length
+          }
+        }
+      }
+      this.touchStartX = 0
+      this.touchMoveX = 0
+    },
     async loadProducts() {
       try {
-        const response = await fetch('http://localhost:5000/api/products')
+        const response = await request('/api/products')
         const data = await response.json()
-        this.products = data
+        this.products = data.map(p => ({ ...p, image: getProductImage(p.image) }))
       } catch (error) {
         console.error('Error loading products:', error)
-        // 使用本地数据作为备份
         this.products = [
-          {
-            id: 1,
-            name: '50OZ MEDITERRANEAN WINE CHILLER',
-            price: '$39.99 USD',
-            image: 'https://picsum.photos/400/400?random=20'
-          },
-          {
-            id: 2,
-            name: '24OZ MEDITERRANEAN STYLE BOTTLE',
-            price: '$32.99 USD',
-            image: 'https://picsum.photos/400/400?random=21'
-          },
-          {
-            id: 3,
-            name: '16OZ MEDITERRANEAN STYLE BOTTLE',
-            price: '$26.99 USD',
-            image: 'https://picsum.photos/400/400?random=22'
-          },
-          {
-            id: 4,
-            name: '10OZ MEDITERRANEAN STYLE TUMBLER',
-            price: '$19.99 USD',
-            image: 'https://picsum.photos/400/400?random=23'
-          },
-          {
-            id: 5,
-            name: '50OZ ASHSTONE WINE CHILLER',
-            price: '$39.99 USD',
-            image: 'https://picsum.photos/400/400?random=24'
-          },
-          {
-            id: 6,
-            name: '24OZ ASHSTONE FLIP LID BOTTLE',
-            price: '$32.99 USD',
-            image: 'https://picsum.photos/400/400?random=25'
-          },
-          {
-            id: 7,
-            name: '16OZ ASHSTONE TUMBLER',
-            price: '$23.99 USD',
-            image: 'https://picsum.photos/400/400?random=26'
-          },
-          {
-            id: 8,
-            name: '10OZ ASHSTONE TUMBLER',
-            price: '$19.99 USD',
-            image: 'https://picsum.photos/400/400?random=27'
-          }
+          { id: 1, name: 'Striped Star Thermal Flask', price: 26.99, image: getProductImage('/images/products/product-1.jpg'), series: 'summer-cool' },
+          { id: 2, name: 'Fruit Party Straw Cup', price: 29.99, image: getProductImage('/images/products/product-2.jpg'), series: 'summer-cool' },
+          { id: 3, name: 'Hot Girl Large Thermal Flask', price: 34.99, image: getProductImage('/images/products/product-3.jpg'), series: 'sweet-cool' },
+          { id: 4, name: 'Punk Rivet Thermal Flask', price: 28.99, image: getProductImage('/images/products/product-4.jpg'), series: 'sweet-cool' },
+          { id: 5, name: 'Ballet Lace Bow Thermal Flask', price: 27.99, image: getProductImage('/images/products/product-5.jpg'), series: 'girly-dream' },
+          { id: 6, name: 'Cute Bunny Bow Thermal Flask', price: 24.99, image: getProductImage('/images/products/product-6.jpg'), series: 'girly-dream' },
+          { id: 7, name: 'Lily Floral Thermal Flask', price: 29.99, image: getProductImage('/images/products/product-7.jpg'), series: 'elegant-floral' },
+          { id: 8, name: 'Spring Garden Ceramic Mug', price: 19.99, image: getProductImage('/images/products/product-8.jpg'), series: 'elegant-floral' }
         ]
       }
     },
     addToCart(product) {
-      // 获取当前购物车
       const cart = JSON.parse(localStorage.getItem('cart') || '[]')
-      
-      // 检查商品是否已在购物车中
       const existingItem = cart.find(item => item.id === product.id)
-      
       if (existingItem) {
-        // 增加数量
         existingItem.quantity++
       } else {
-        // 添加新商品
-        cart.push({
-          ...product,
-          quantity: 1
-        })
+        cart.push({ ...product, quantity: 1 })
       }
-      
-      // 保存到localStorage
       localStorage.setItem('cart', JSON.stringify(cart))
-      
-      // 触发购物车数量更新
       this.$emit('update-cart')
-      
-      // 提示用户
       alert('Added to cart!')
+    },
+    filterProducts() {
+      return this.filteredProducts
+    },
+    getSeriesColor(series) {
+      const colors = {
+        'summer-cool': 'linear-gradient(135deg, #FFF3E0 0%, #FFE8CC 100%)',
+        'sweet-cool': 'linear-gradient(135deg, #FFE8EE 0%, #FFB3C1 100%)',
+        'elegant-floral': 'linear-gradient(135deg, #F3E8FF 0%, #D1B3FF 100%)',
+        'fantasy-theme': 'linear-gradient(135deg, #E8F0FE 0%, #B3D4FC 100%)',
+        'tumbler': 'linear-gradient(135deg, #E8F5E9 0%, #A5D6A7 100%)',
+        'straw-cup': 'linear-gradient(135deg, #FFF3E0 0%, #FFD9B3 100%)'
+      }
+      return colors[series] || 'linear-gradient(135deg, #FFF3E0 0%, #FFE8CC 100%)'
+    },
+    getSeriesLabel(series) {
+      const labels = {
+        'summer-cool': 'Summer Cool',
+        'sweet-cool': 'Hot Girl',
+        'elegant-floral': 'Elegant Floral',
+        'fantasy-theme': 'Fantasy',
+        'tumbler': 'Thermos',
+        'straw-cup': 'Straw Cup'
+      }
+      return labels[series] || 'TICORE'
+    },
+    subscribe() {
+      if (this.email) {
+        alert('Thanks for subscribing! Check your inbox for a 10% discount code.')
+        this.email = ''
+      }
     }
   }
 }
 </script>
 
 <style scoped>
-/* 苹果风格的英雄区轮播 */
+/* ===== HERO CAROUSEL ===== */
 .hero {
   position: relative;
   overflow: hidden;
-  height: 700px;
-  min-height: 70vh;
+  height: 70vh;
+  min-height: 500px;
 }
 
 .hero-carousel {
   position: relative;
   height: 100%;
+  touch-action: pan-y;
 }
 
 .carousel-slide {
@@ -375,145 +484,220 @@ export default {
   transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.carousel-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.2);
-  z-index: 1;
-}
-
 .carousel-slide.active {
   opacity: 1;
 }
 
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%);
+  z-index: 1;
+}
+
 .hero-content {
-  text-align: center;
-  z-index: 2;
   position: relative;
+  z-index: 2;
   max-width: 800px;
+  text-align: center;
+  animation: heroFadeIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes heroFadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .hero-title {
-  font-size: 4rem;
-  font-weight: 700;
-  margin-bottom: 16px;
-  color: white;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-inverse);
+  margin-bottom: var(--space-md);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.4);
   letter-spacing: -0.02em;
+  line-height: var(--line-height-tight);
 }
 
 .hero-subtitle {
-  font-size: 1.5rem;
-  color: white;
-  margin-bottom: 32px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-inverse);
+  margin-bottom: var(--space-xl);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
 
 .hero-buttons {
   display: flex;
-  gap: 16px;
+  gap: var(--space-md);
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.hero-link {
-  display: inline-block;
-  padding: 12px 24px;
-  border-radius: 10px;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 1.43;
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--font-size-sm);
   text-decoration: none;
-  transition: all 0.2s ease;
-  min-width: 120px;
+  transition: all var(--transition-base);
+  min-width: 140px;
   text-align: center;
+  cursor: pointer;
+  border: none;
 }
 
-.hero-link.primary {
-  background: #0071e3;
+.hero-btn.primary {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: white;
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
+}
+
+.hero-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 166, 35, 0.45);
   color: white;
 }
 
-.hero-link.primary:hover {
-  background: #0077ed;
-  transform: translateY(-1px);
+.hero-btn.secondary {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--color-text-primary);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
 }
 
-.hero-link.secondary {
-  background: rgba(255, 255, 255, 0.8);
-  color: #1d1d1f;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.hero-link.secondary:hover {
+.hero-btn.secondary:hover {
   background: white;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  color: var(--color-primary);
 }
 
 .carousel-indicators {
   position: absolute;
-  bottom: 30px;
+  bottom: var(--space-xl);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 12px;
+  gap: 10px;
   z-index: 3;
 }
 
 .indicator {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.45);
   border: none;
   cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  transition: all var(--transition-base);
 }
 
 .indicator:hover {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .indicator.active {
   background: white;
-  width: 24px;
+  width: 28px;
   border-radius: 6px;
 }
 
-/* 精选产品 */
+/* ===== SECTION SHARED ===== */
+.products,
+.series,
+.advantages,
+.gallery {
+  padding: var(--space-4xl) 0;
+}
+
 .products {
-  padding: 100px 0;
-  background: #f5f5f7;
+  background: var(--color-bg);
+}
+
+.series {
+  background: var(--color-surface);
+}
+
+.advantages {
+  background: var(--color-cream);
+}
+
+.gallery {
+  background: var(--color-surface);
 }
 
 .section-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
   text-align: center;
-  font-size: 2.5rem;
-  margin-bottom: 60px;
-  color: #1d1d1f;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  margin-bottom: var(--space-sm);
+}
+
+.section-subtitle {
+  font-family: var(--font-body);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: var(--space-2xl);
+}
+
+/* ===== FEATURED PRODUCTS ===== */
+.filter-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-3xl);
+}
+
+.filter-tab {
+  padding: var(--space-xs) var(--space-lg);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.filter-tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filter-tab.active {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: white;
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.3);
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xl);
 }
 
 .product-card {
-  background: white;
-  border-radius: 12px;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .product-link {
@@ -525,31 +709,44 @@ export default {
 .product-image-container {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 4 / 3;
 }
 
 .product-image {
   width: 100%;
-  height: 300px;
+  height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform var(--transition-slow);
 }
 
 .product-card:hover .product-image {
   transform: scale(1.05);
 }
 
+.series-tag {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: 3px 12px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  z-index: 2;
+}
+
 .product-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: var(--space-lg);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  z-index: 1;
 }
 
 .product-card:hover .product-overlay {
@@ -557,287 +754,286 @@ export default {
 }
 
 .quick-add {
-  padding: 12px 24px;
+  padding: var(--space-sm) var(--space-xl);
   background: white;
-  color: #1d1d1f;
+  color: var(--color-text-primary);
   border: none;
-  border-radius: 10px;
-  font-weight: 500;
-  font-size: 14px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--font-size-sm);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-base);
+  transform: translateY(100%);
   opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
+  white-space: nowrap;
 }
 
 .product-card:hover .quick-add {
-  opacity: 1;
   transform: translateY(0);
+  opacity: 1;
 }
 
 .quick-add:hover {
-  background: #f5f5f7;
+  background: var(--color-primary);
+  color: white;
   transform: translateY(-2px);
 }
 
 .product-info {
-  padding: 20px;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
 }
 
 .product-name {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #1d1d1f;
-  margin-bottom: 8px;
-  text-decoration: none;
-  line-height: 1.4;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.01em;
 }
 
 .product-price {
-  color: #6e6e73;
-  font-weight: 500;
-  text-decoration: none;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  margin: 0;
 }
 
-/* 使用场景 */
-.scenes {
-  padding: 100px 0;
-  background: white;
+.view-all-wrap {
+  text-align: center;
+  margin-top: var(--space-3xl);
 }
 
-.scene-grid {
+/* ===== PRODUCT SERIES ===== */
+.series-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xl);
 }
 
-.scene-card {
-  border-radius: 12px;
+.series-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
 }
 
-.scene-link {
+.series-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.series-link {
   display: block;
   text-decoration: none;
   color: inherit;
 }
 
-.scene-image-container {
+.series-image {
   position: relative;
   overflow: hidden;
-  height: 250px;
+  aspect-ratio: 4 / 3;
 }
 
-.scene-image-container img {
+.series-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform var(--transition-slow);
 }
 
-.scene-card:hover .scene-image-container img {
-  transform: scale(1.05);
+.series-card:hover .series-image img {
+  transform: scale(1.08);
 }
 
-.scene-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
+.series-info {
+  padding: var(--space-lg);
 }
 
-.scene-card:hover .scene-overlay {
-  opacity: 1;
+.series-info h3 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
 }
 
-.scene-content {
-  padding: 24px;
-  position: relative;
-  z-index: 1;
+.series-info p {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm);
+  line-height: var(--line-height-normal);
 }
 
-.scene-content h3 {
-  font-size: 1.3rem;
-  margin-bottom: 12px;
-  color: #1d1d1f;
-  font-weight: 600;
-}
-
-.scene-content p {
-  color: #6e6e73;
-  line-height: 1.6;
-  margin-bottom: 16px;
-  font-size: 14px;
-}
-
-.scene-link-text {
+.shop-now {
   display: inline-block;
-  color: #0071e3;
-  font-size: 14px;
-  font-weight: 500;
-  transition: transform 0.2s ease;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+  transition: transform var(--transition-base);
 }
 
-.scene-card:hover .scene-link-text {
+.series-card:hover .shop-now {
   transform: translateX(4px);
 }
 
-/* 产品系列 */
-.collections {
-  padding: 100px 0;
-  background: #f5f5f7;
-}
-
-.collection-grid {
+/* ===== CORE ADVANTAGES ===== */
+.advantages-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xl);
 }
 
-.collection-card {
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: white;
+.advantage-item {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
 }
 
-.collection-image-container {
-  position: relative;
-  overflow: hidden;
-  height: 200px;
-}
-
-.collection-image-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.collection-card:hover .collection-image-container img {
-  transform: scale(1.05);
-}
-
-.collection-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.2) 100%);
-}
-
-.collection-content {
-  padding: 24px;
-}
-
-.collection-title {
-  font-size: 1.5rem;
-  margin-bottom: 8px;
-  color: #1d1d1f;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.collection-description {
-  color: #6e6e73;
-  margin-bottom: 20px;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.collection-link {
-  display: inline-block;
-  padding: 10px 20px;
-  background: #0071e3;
-  color: white;
-  text-decoration: none;
-  border-radius: 10px;
-  font-weight: 500;
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-.collection-link:hover {
-  background: #0077ed;
-  transform: translateY(-1px);
-  text-decoration: none;
-  color: white;
-}
-
-/* 品牌故事 */
-.brand-story {
-  padding: 100px 0;
-  background: white;
-}
-
-.brand-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
+.advantage-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  display: flex;
   align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.brand-text {
-  max-width: 500px;
+.advantage-icon svg {
+  width: 28px;
+  height: 28px;
 }
 
-.brand-title {
-  font-size: 2.5rem;
-  margin-bottom: 24px;
-  color: #1d1d1f;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.advantage-item h3 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-sm);
 }
 
-.brand-description {
-  color: #6e6e73;
-  line-height: 1.6;
-  margin-bottom: 32px;
-  font-size: 16px;
+.advantage-item p {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: var(--line-height-relaxed);
 }
 
-.brand-link {
-  display: inline-block;
-  color: #0071e3;
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: transform 0.2s ease;
+/* ===== CUSTOMER GALLERY ===== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
 }
 
-.brand-link:hover {
-  transform: translateX(4px);
-  text-decoration: underline;
-}
-
-.brand-image {
-  border-radius: 12px;
+.gallery-item {
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  aspect-ratio: 1 / 1;
+  transition: transform var(--transition-base);
 }
 
-.brand-image img {
+.gallery-item:hover {
+  transform: scale(1.03);
+}
+
+.gallery-item img {
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: cover;
 }
 
-/* 滚动动画 */
+.shop-look-wrap {
+  text-align: center;
+  margin-top: var(--space-3xl);
+}
+
+.shop-look-btn {
+  display: inline-block;
+  padding: var(--space-sm) var(--space-xl);
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  transition: all var(--transition-base);
+}
+
+.shop-look-btn:hover {
+  background: var(--color-primary);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* ===== NEWSLETTER ===== */
+.newsletter {
+  padding: var(--space-3xl) 0 var(--space-4xl);
+}
+
+.newsletter-card {
+  background: linear-gradient(135deg, #FFF8F0 0%, #FFE8EE 100%);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4xl) var(--space-xl);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.newsletter-card h2 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.newsletter-card p {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-xl);
+}
+
+.newsletter-form {
+  display: flex;
+  gap: var(--space-sm);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.newsletter-input {
+  flex: 1;
+  padding: var(--space-sm) var(--space-lg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  background: white;
+  transition: all var(--transition-fast);
+}
+
+.newsletter-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.15);
+}
+
+/* ===== SCROLL ANIMATION ===== */
 .scroll-animate {
   opacity: 0;
-  transform: translateY(40px);
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(30px);
+  transition: opacity 0.7s var(--ease-smooth), transform 0.7s var(--ease-smooth);
 }
 
 .scroll-animate.animate-in {
@@ -845,333 +1041,100 @@ export default {
   transform: translateY(0);
 }
 
-.scroll-animate[data-delay] {
-  transition-delay: calc(var(--delay, 0s));
-}
-
-.scroll-animate[data-delay="0.1"] {
-  --delay: 0.1s;
-}
-
-.scroll-animate[data-delay="0.2"] {
-  --delay: 0.2s;
-}
-
-.scroll-animate[data-delay="0.3"] {
-  --delay: 0.3s;
-}
-
-.scroll-animate[data-delay="0.4"] {
-  --delay: 0.4s;
-}
-
-.scroll-animate[data-delay="0.5"] {
-  --delay: 0.5s;
-}
-
-.scroll-animate[data-delay="0.6"] {
-  --delay: 0.6s;
-}
-
-.scroll-animate[data-delay="0.7"] {
-  --delay: 0.7s;
-}
-
-.scroll-animate[data-delay="0.8"] {
-  --delay: 0.8s;
-}
-
-/* 英雄区动画 */
-.hero-content {
-  opacity: 0;
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  animation-delay: 0.3s;
-}
-
-@keyframes heroFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-title {
-  animation: titleSlideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  animation-delay: 0.5s;
-  opacity: 0;
-}
-
-@keyframes titleSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-    letter-spacing: 0.1em;
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    letter-spacing: -0.02em;
-  }
-}
-
-.hero-subtitle {
-  animation: subtitleFadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  animation-delay: 0.7s;
-  opacity: 0;
-}
-
-@keyframes subtitleFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-buttons {
-  animation: buttonsSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  animation-delay: 0.9s;
-  opacity: 0;
-}
-
-@keyframes buttonsSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 产品卡片入场动画 */
-.product-card.scroll-animate.animate-in {
-  animation: productCardIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes productCardIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* 场景卡片入场动画 */
-.scene-card.scroll-animate.animate-in {
-  animation: sceneCardIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes sceneCardIn {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* 收藏卡片入场动画 */
-.collection-card.scroll-animate.animate-in {
-  animation: collectionCardIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes collectionCardIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px) rotateX(-5deg);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0);
-  }
-}
-
-/* 品牌故事动画 */
-.brand-text.scroll-animate.animate-in {
-  animation: brandTextIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes brandTextIn {
-  from {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.brand-image.scroll-animate.animate-in {
-  animation: brandImageIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes brandImageIn {
-  from {
-    opacity: 0;
-    transform: translateX(40px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-/* 响应式设计 */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
-  .hero {
-    height: 600px;
+  .product-grid,
+  .series-grid,
+  .advantages-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
-  
-  .hero-title {
-    font-size: 3.5rem;
-  }
-  
-  .brand-content {
-    gap: 40px;
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
   .hero {
-    height: 500px;
+    height: 60vh;
+    min-height: 420px;
   }
-  
-  .hero-title {
-    font-size: 2.5rem;
+
+  .products,
+  .series,
+  .advantages,
+  .gallery {
+    padding: var(--space-3xl) 0;
   }
-  
-  .hero-subtitle {
-    font-size: 1.25rem;
+
+  .newsletter {
+    padding: var(--space-2xl) 0 var(--space-3xl);
   }
-  
+
+  .newsletter-card {
+    padding: var(--space-2xl) var(--space-lg);
+  }
+
+  .newsletter-card h2 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .product-grid,
+  .series-grid,
+  .advantages-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+  }
+
+  .newsletter-form {
+    flex-direction: column;
+  }
+
+  .newsletter-input {
+    width: 100%;
+  }
+
   .hero-buttons {
     flex-direction: column;
     align-items: center;
   }
-  
-  .hero-link {
+
+  .hero-btn {
     width: 200px;
   }
-  
-  .section-title {
-    font-size: 2rem;
-    margin-bottom: 40px;
+
+  .filter-tabs {
+    gap: var(--space-xs);
   }
-  
-  .products,
-  .scenes,
-  .collections,
-  .brand-story {
-    padding: 80px 0;
-  }
-  
-  .product-grid,
-  .scene-grid,
-  .collection-grid {
-    gap: 24px;
-  }
-  
-  .brand-content {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  
-  .brand-text {
-    max-width: 100%;
-    order: 2;
-  }
-  
-  .brand-image {
-    order: 1;
+
+  .filter-tab {
+    padding: var(--space-xs) var(--space-md);
+    font-size: var(--font-size-xs);
   }
 }
 
 @media (max-width: 480px) {
   .hero {
-    height: 400px;
+    height: 55vh;
+    min-height: 380px;
   }
-  
-  .hero-title {
-    font-size: 2rem;
-  }
-  
-  .hero-subtitle {
-    font-size: 1.1rem;
-  }
-  
-  .section-title {
-    font-size: 1.75rem;
-  }
-  
-  .product-grid,
-  .scene-grid,
-  .collection-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .product-image {
-    height: 250px;
-  }
-  
-  .scene-image-container {
-    height: 200px;
-  }
-}
 
-/* 深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .products,
-  .collections {
-    background: #1d1d1f;
-  }
-  
   .section-title {
-    color: #f5f5f7;
+    font-size: var(--font-size-2xl);
   }
-  
-  .product-card,
-  .scene-card,
-  .collection-card,
-  .brand-story {
-    background: #2c2c2e;
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
-  
-  .product-name,
-  .scene-content h3,
-  .collection-title,
-  .brand-title {
-    color: #f5f5f7;
-  }
-  
-  .product-price,
-  .scene-content p,
-  .collection-description,
-  .brand-description {
-    color: #a1a1a6;
-  }
-  
-  .quick-add {
-    background: #3a3a3c;
-    color: #f5f5f7;
-  }
-  
-  .quick-add:hover {
-    background: #48484a;
+
+  .gallery-item {
+    aspect-ratio: 4 / 3;
   }
 }
 </style>
