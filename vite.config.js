@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
-  base: './',
+  base: '/',
   server: {
     port: 3000,
     // 开发代理：将 /api 请求转发到后端服务器
