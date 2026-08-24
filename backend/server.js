@@ -41,6 +41,12 @@ async function setupDatabase() {
     Order = OrderModel(sequelize, User);
     Cart = CartModel(sequelize, User);
     
+    // 更新 module.exports，确保路由文件能获取到模型
+    module.exports.User = User;
+    module.exports.Product = Product;
+    module.exports.Order = Order;
+    module.exports.Cart = Cart;
+    
     await sequelize.sync({ alter: true });
     console.log('Database tables synced successfully');
   } catch (error) {

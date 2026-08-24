@@ -5,6 +5,7 @@
       <div class="register-content">
         <div class="register-form">
           <form @submit.prevent="register">
+            <div v-if="errorMsg" class="form-error">{{ errorMsg }}</div>
             <div class="form-row">
               <div class="form-group">
                 <label>First Name</label>
@@ -31,7 +32,7 @@
               <input type="checkbox" id="terms" v-model="registerForm.terms" required>
               <label for="terms">I agree to the Terms and Conditions and Privacy Policy</label>
             </div>
-            <button type="submit" class="register-btn">Create account</button>
+            <button type="submit" class="register-btn" :disabled="loading">{{ loading ? 'Creating...' : 'Create account' }}</button>
           </form>
           <div class="register-divider">
             <span>or</span>
@@ -75,54 +76,86 @@ export default {
         password: '',
         confirmPassword: '',
         terms: false
-      }
+      },
+      errorMsg: '',
+      loading: false
     }
   },
   methods: {
-    async register() {
-      if (this.registerForm.password !== this.registerForm.confirmPassword) {
-        alert('Passwords do not match')
-        return
+    validateForm() {
+      if (!this.registerForm.firstName.trim()) {
+        this.errorMsg = 'First name is required'
+        return false
       }
-      
+      if (!this.registerForm.lastName.trim()) {
+        this.errorMsg = 'Last name is required'
+        return false
+      }
+      if (!this.registerForm.email.trim()) {
+        this.errorMsg = 'Email is required'
+        return false
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(this.registerForm.email)) {
+        this.errorMsg = 'Please enter a valid email address'
+        return false
+      }
+      if (!this.registerForm.password) {
+        this.errorMsg = 'Password is required'
+        return false
+      }
+      if (this.registerForm.password.length < 6) {
+        this.errorMsg = 'Password must be at least 6 characters'
+        return false
+      }
+      if (this.registerForm.password !== this.registerForm.confirmPassword) {
+        this.errorMsg = 'Passwords do not match'
+        return false
+      }
+      if (!this.registerForm.terms) {
+        this.errorMsg = 'Please agree to the Terms and Conditions'
+        return false
+      }
+      return true
+    },
+    async register() {
+      this.errorMsg = ''
+      if (!this.validateForm()) return
+
+      this.loading = true
       try {
         const response = await request('/api/users/register', {
           method: 'POST',
-          body: JSON.stringify(this.registerForm)
+          body: JSON.stringify({
+            name: this.registerForm.firstName.trim() + ' ' + this.registerForm.lastName.trim(),
+            email: this.registerForm.email.trim(),
+            password: this.registerForm.password
+          })
         })
         const data = await response.json()
-        if (data.token) {
+
+        if (response.ok && data.token) {
           localStorage.setItem('token', data.token)
-          // 保存用户信息
           const userData = {
-            id: data.user?.id || '1',
-            email: this.registerForm.email,
-            name: this.registerForm.firstName + ' ' + this.registerForm.lastName
+            id: data.user?.id,
+            email: data.user?.email || this.registerForm.email,
+            name: data.user?.name || (this.registerForm.firstName + ' ' + this.registerForm.lastName)
           }
           localStorage.setItem('user', JSON.stringify(userData))
-          // 触发用户登录事件，通知客服系统
-          window.dispatchEvent(new CustomEvent('user-login', {
-            detail: userData
-          }))
+          window.dispatchEvent(new CustomEvent('user-login', { detail: userData }))
           this.$router.push('/account/profile')
         } else {
-          alert('Registration failed. Please try again.')
+          if (response.status === 400 && data.error === 'User already exists') {
+            this.errorMsg = 'This email is already registered'
+          } else {
+            this.errorMsg = data.error || 'Registration failed. Please try again.'
+          }
         }
       } catch (error) {
         console.error('Error registering:', error)
-        // 使用本地数据作为备份
-        localStorage.setItem('token', 'mock-token')
-        const userData = {
-          id: 'mock_user',
-          email: this.registerForm.email,
-          name: this.registerForm.firstName + ' ' + this.registerForm.lastName || 'Guest'
-        }
-        localStorage.setItem('user', JSON.stringify(userData))
-        // 触发用户登录事件，通知客服系统
-        window.dispatchEvent(new CustomEvent('user-login', {
-          detail: userData
-        }))
-        this.$router.push('/account/profile')
+        this.errorMsg = 'Network error. Please check your connection and try again.'
+      } finally {
+        this.loading = false
       }
     }
   }
@@ -132,6 +165,16 @@ export default {
 <style scoped>
 .register {
   padding: 60px 0;
+}
+
+.form-error {
+  background: #fee;
+  color: #c0392b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  border: 1px solid #fcc;
 }
 
 .page-title {
@@ -211,6 +254,11 @@ input {
   cursor: pointer;
   transition: background 0.3s;
   margin-bottom: 20px;
+}
+
+.register-btn:disabled {
+  background: #999;
+  cursor: not-allowed;
 }
 
 .register-btn:hover {

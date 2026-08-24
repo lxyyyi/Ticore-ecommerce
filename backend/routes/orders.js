@@ -79,26 +79,56 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Get order by ID
+// Get order by ID (supports orderId string like TIC123456 or numeric primary id)
 router.get('/:id', async (req, res) => {
   try {
     const Order = getOrderModel();
+    const orderIdParam = req.params.id;
     
-    const order = await Order.findByPk(req.params.id);
+    let order = null;
+    // Try looking up by orderId string first (TICxxxxxx format)
+    if (typeof orderIdParam === 'string' && orderIdParam.startsWith('TIC')) {
+      try {
+        if (Order.findOne && typeof Order.findOne === 'function') {
+          order = await Order.findOne({ where: { orderId: orderIdParam } });
+        }
+      } catch (e) {
+        // Memory storage may not support findOne with where, fall through
+      }
+    }
+    // If not found yet, try numeric primary key
+    if (!order) {
+      const numericId = parseInt(orderIdParam);
+      if (!isNaN(numericId)) {
+        order = await Order.findByPk(numericId);
+      }
+    }
+    // For memory storage fallback: try findOne on orderOperations with orderId
+    if (!order) {
+      try {
+        const allOrders = await Order.findAll({});
+        order = allOrders.find(o =>
+          o.orderId === orderIdParam || String(o.id) === String(orderIdParam)
+        ) || null;
+      } catch (e) {
+        // ignore
+      }
+    }
+
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
     }
-    
+
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ error: 'No token provided' });
     }
-    
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
     if (order.user_id !== decoded.id) {
       return res.status(403).json({ error: 'Not authorized' });
     }
-    
+
     res.json(order);
   } catch (err) {
     console.error('Error fetching order:', err);

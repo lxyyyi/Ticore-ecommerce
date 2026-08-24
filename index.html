@@ -5,48 +5,56 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TICORE SINGAPORE</title>
+    <meta name="description" content="TICORE Premium Hydration Solutions - 24H Cold & Heat Preservation, 316 Food-grade Stainless Steel Tumblers" />
+    <meta name="theme-color" content="#F5A623" />
+    <!-- 性能优化：预连接和预加载 -->
+    <link rel="preconnect" href="/" crossorigin />
+    <!-- 首页首屏Banner预加载（提升LCP） -->
+    <link rel="preload" as="image" href="/images/products/product-2.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/products/product-3.jpg" fetchpriority="medium" />
+    <link rel="preload" as="image" href="/images/products/product-12.jpg" fetchpriority="medium" />
     <style>
-      /* Dify Chatbot Styles - Apple Design Theme */
+      /* Dify Chatbot Styles - Brand Color #1C64F2 */
       #dify-chatbot-bubble-button {
-        background-color: #0071e3 !important;
+        background-color: #1C64F2 !important;
         border-radius: 9999px !important;
-        box-shadow: 0 4px 20px rgba(0, 113, 227, 0.3) !important;
-        transition: all 0.3s ease !important;
-        /* 关键修复：强制固定定位，不受页面滚动影响 */
+        box-shadow: 0 4px 12px rgba(28, 100, 242, 0.4) !important;
+        transition: transform 0.2s ease !important;
+        /* 强制固定定位，不受页面滚动影响 */
         position: fixed !important;
         z-index: 9999 !important;
         transform: none !important;
       }
       #dify-chatbot-bubble-button:hover {
-        /* 悬停时使用 translate 替代 scale，避免影响定位 */
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 30px rgba(0, 113, 227, 0.4) !important;
+        transform: scale(1.05) !important;
       }
       #dify-chatbot-bubble-window {
         width: 24rem !important;
         height: 40rem !important;
         border-radius: 16px !important;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15) !important;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.15) !important;
         overflow: hidden !important;
-        /* 关键修复：强制固定定位，屏蔽父容器 transform 影响 */
+        /* 强制固定定位，屏蔽父容器 transform 影响 */
         position: fixed !important;
         z-index: 9999 !important;
         transform: none !important;
         right: 20px !important;
         bottom: 80px !important;
       }
-      
-      /* 移动端适配 */
-      @media (max-width: 768px) {
+
+      /* 移动端适配：全屏弹窗 */
+      @media (max-width: 640px) {
         #dify-chatbot-bubble-window {
-          width: calc(100% - 20px) !important;
-          height: 80vh !important;
-          right: 10px !important;
-          bottom: 70px !important;
-          border-radius: 16px 16px 0 0 !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          max-width: 100vw !important;
+          max-height: 100vh !important;
+          border-radius: 0 !important;
+          right: 0 !important;
+          bottom: 0 !important;
         }
       }
-      
+
       /* 弹窗打开时禁止背景滚动 */
       body.dify-chatbot-open {
         overflow: hidden !important;
@@ -59,49 +67,23 @@
     
     <!-- Dify Chatbot Configuration -->
     <script>
-      // ========== 1. 对话记忆持久化 ==========
-      // 区分游客/登录用户配置 conversation_id
-      function getConversationId() {
-        // 优先使用登录用户ID（从网站全局变量获取）
-        if (window.TICORE_USER && window.TICORE_USER.id) {
-          return 'user_' + window.TICORE_USER.id;
-        }
-        
-        // 游客方案：localStorage 永久缓存设备对话 ID
-        let chatId = localStorage.getItem('dify_chat_id');
-        if (!chatId) {
-          chatId = 'guest_' + Math.random().toString(36).slice(2);
-          localStorage.setItem('dify_chat_id', chatId);
-        }
-        return chatId;
-      }
-      
-      // ========== 2. 获取页面语言（双语适配） ==========
-      function getPageLanguage() {
-        return document.documentElement.lang || 'en';
-      }
-      
-      // ========== 3. 构建配置 ==========
-      // ⚠️ 上线部署时：将 baseUrl 和下方 embed.min.js 的 src
-      //    从 http://localhost 改为 https://dify.yourdomain.com
+      // ========== 1. 对话记忆 ==========
+      // conversation_id 必须为 UUID 格式，自定义字符串会被 Dify 拒绝
+      // 此处不传 systemVariables.conversation_id，由 Dify SDK 自动生成与管理
+
+      // ========== 2. 构建配置 ==========
+      // 生产环境：使用 Dify Cloud (udify.app)
       window.difyChatbotConfig = {
-        token: 'JFqg73kRLwyX9rcf',
-        // 开发环境：http://localhost
-        // 生产环境：https://dify.yourdomain.com
-        baseUrl: 'http://localhost',
+        token: 'yoZzy1aiyxLjv7qd',
+        baseUrl: 'https://udify.app',
         inputs: {
-          // 传入页面来源，客服后台可查看用户浏览页面
+          // 传入页面上下文，客服后台可查看用户浏览信息
+          language: navigator.language || 'en',
           page_url: window.location.href,
-          page_path: window.location.pathname,
-          page_title: document.title,
-          language: getPageLanguage()
-        },
-        systemVariables: {
-          // 对话记忆持久化 - 同一设备刷新/重开保留历史对话
-          conversation_id: getConversationId()
+          page_title: document.title
         },
         userVariables: {
-          // 网站用户信息（登录后可动态更新）
+          // 网站用户信息（登录后通过 window.updateDifyUser 动态更新）
           name: window.TICORE_USER ? window.TICORE_USER.name : 'Guest',
           email: window.TICORE_USER ? window.TICORE_USER.email : '',
           avatar_url: ''
@@ -111,8 +93,8 @@
         // 禁止拖拽弹窗，位置永久固定在右下角
         draggable: false
       };
-      
-      // ========== 4. 动态更新用户信息（登录后调用） ==========
+
+      // ========== 3. 动态更新用户信息（登录后调用，App.vue 依赖此接口） ==========
       window.updateDifyUser = function(userInfo) {
         if (window.DifyChatbot) {
           window.DifyChatbot.setUserVariables({
@@ -121,7 +103,7 @@
             avatar_url: userInfo.avatar_url || ''
           });
         } else {
-          // 提前保存，SDK加载后生效
+          // SDK 未加载时提前保存，加载后生效
           window.difyChatbotConfig.userVariables = {
             name: userInfo.name || 'Guest',
             email: userInfo.email || '',
@@ -130,7 +112,7 @@
         }
       };
       
-      // ========== 5. 加载失败兜底 ==========
+      // ========== 4. 加载失败兜底 ==========
       let difyLoaded = false;
       const loadTimeout = setTimeout(function() {
         if (!difyLoaded) {
@@ -150,7 +132,7 @@
         console.log('Dify chatbot loaded successfully');
       });
       
-      // ========== 6. 行为埋点监控 ==========
+      // ========== 5. 行为埋点监控 ==========
       document.addEventListener('dify:open', function() {
         document.body.classList.add('dify-chatbot-open');
         // 统计：聊天窗口打开
@@ -175,7 +157,7 @@
         }
       });
       
-      // ========== 7. 弹窗位置复位（防止滚动时位置错乱） ==========
+      // ========== 6. 弹窗位置复位（防止滚动时位置错乱） ==========
       // 页面滚动时重置聊天窗口位置，确保始终固定在右下角
       let scrollTimeout;
       window.addEventListener('scroll', function() {
@@ -200,10 +182,10 @@
     </script>
     
     <!-- Dify Embed Script -->
-    <!-- ⚠️ 上线时改为 https://dify.yourdomain.com/embed.min.js -->
+    <!-- 生产环境：使用 Dify Cloud (udify.app) -->
     <script
-      src="http://localhost/embed.min.js"
-      id="JFqg73kRLwyX9rcf"
+      src="https://udify.app/embed.min.js"
+      id="yoZzy1aiyxLjv7qd"
       defer
       onload="difyLoaded = true; clearTimeout(loadTimeout);">
     </script>

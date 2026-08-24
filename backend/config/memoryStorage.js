@@ -196,6 +196,7 @@ let products = [
 ];
 
 // 用户数据
+// 密码说明：初始存储使用明文，用户首次登录后自动升级为 bcrypt hash
 let users = [
   {
     id: 1,

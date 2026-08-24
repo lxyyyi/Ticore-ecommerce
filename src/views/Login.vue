@@ -5,6 +5,7 @@
       <div class="login-content">
         <div class="login-form">
           <form @submit.prevent="login">
+            <div v-if="errorMsg" class="form-error">{{ errorMsg }}</div>
             <div class="form-group">
               <label>Email or mobile phone number</label>
               <input type="text" v-model="loginForm.email" placeholder="Email or mobile phone number" required>
@@ -20,7 +21,7 @@
               </div>
               <a href="#" class="forgot-password">Forgot password?</a>
             </div>
-            <button type="submit" class="login-btn">Sign In</button>
+            <button type="submit" class="login-btn" :disabled="loading">{{ loading ? 'Signing in...' : 'Sign In' }}</button>
           </form>
           <div class="login-divider">
             <span>or</span>
@@ -61,49 +62,57 @@ export default {
         email: '',
         password: '',
         rememberMe: false
-      }
+      },
+      errorMsg: '',
+      loading: false
     }
   },
   methods: {
     async login() {
+      this.errorMsg = ''
+
+      if (!this.loginForm.email.trim()) {
+        this.errorMsg = 'Email is required'
+        return
+      }
+      if (!this.loginForm.password) {
+        this.errorMsg = 'Password is required'
+        return
+      }
+
+      this.loading = true
       try {
         const response = await request('/api/users/login', {
           method: 'POST',
-          body: JSON.stringify(this.loginForm)
+          body: JSON.stringify({
+            email: this.loginForm.email.trim(),
+            password: this.loginForm.password
+          })
         })
         const data = await response.json()
-        if (data.token) {
+
+        if (response.ok && data.token) {
           localStorage.setItem('token', data.token)
-          // 保存用户信息
           const userData = {
-            id: data.user?.id || '1',
-            email: this.loginForm.email,
+            id: data.user?.id,
+            email: data.user?.email || this.loginForm.email,
             name: data.user?.name || ''
           }
           localStorage.setItem('user', JSON.stringify(userData))
-          // 触发用户登录事件，通知客服系统
-          window.dispatchEvent(new CustomEvent('user-login', {
-            detail: userData
-          }))
+          window.dispatchEvent(new CustomEvent('user-login', { detail: userData }))
           this.$router.push('/account/profile')
         } else {
-          alert('Login failed. Please check your credentials.')
+          if (response.status === 400) {
+            this.errorMsg = data.error || 'Invalid email or password'
+          } else {
+            this.errorMsg = data.error || 'Login failed. Please try again.'
+          }
         }
       } catch (error) {
         console.error('Error logging in:', error)
-        // 使用本地数据作为备份
-        localStorage.setItem('token', 'mock-token')
-        const userData = {
-          id: 'mock_user',
-          email: this.loginForm.email,
-          name: 'Guest'
-        }
-        localStorage.setItem('user', JSON.stringify(userData))
-        // 触发用户登录事件，通知客服系统
-        window.dispatchEvent(new CustomEvent('user-login', {
-          detail: userData
-        }))
-        this.$router.push('/account/profile')
+        this.errorMsg = 'Network error. Please check your connection and try again.'
+      } finally {
+        this.loading = false
       }
     }
   }
@@ -113,6 +122,16 @@ export default {
 <style scoped>
 .login {
   padding: 60px 0;
+}
+
+.form-error {
+  background: #fee;
+  color: #c0392b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  border: 1px solid #fcc;
 }
 
 .page-title {
@@ -167,12 +186,21 @@ input {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+}
+
+.remember-me input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  cursor: pointer;
 }
 
 .remember-me label {
+  display: inline;
   margin-bottom: 0;
   font-weight: normal;
   color: #666;
+  cursor: pointer;
 }
 
 .forgot-password {
@@ -196,6 +224,11 @@ input {
   cursor: pointer;
   transition: background 0.3s;
   margin-bottom: 20px;
+}
+
+.login-btn:disabled {
+  background: #999;
+  cursor: not-allowed;
 }
 
 .login-btn:hover {

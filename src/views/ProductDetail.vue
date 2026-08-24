@@ -18,7 +18,9 @@
               :src="productImages[selectedImage]"
               :alt="product.name"
               class="main-image"
-              loading="lazy"
+              fetchpriority="high"
+              width="600"
+              height="600"
             >
           </div>
           <div class="thumbnail-strip">
@@ -29,7 +31,7 @@
               :class="{ active: selectedImage === index }"
               @click="selectedImage = index"
             >
-              <img :src="image" :alt="`${product.name} ${index + 1}`" class="thumb-img" loading="lazy">
+              <img :src="image" :alt="`${product.name} ${index + 1}`" class="thumb-img" loading="lazy" width="80" height="80">
             </div>
           </div>
         </div>
@@ -266,6 +268,7 @@
 
 <script>
 import request from '../api/config'
+import { getProductImage } from '../utils/productImages'
 export default {
   name: 'ProductDetail',
   data() {
@@ -300,6 +303,15 @@ export default {
       ]
     }
   },
+  watch: {
+    '$route.params.id'() {
+      console.log('🔄 路由参数变化，重新加载商品:', this.$route.params.id)
+      this.loadProduct()
+      this.loadRecommendedProducts()
+      // 滚动到顶部
+      window.scrollTo(0, 0)
+    }
+  },
   mounted() {
     this.loadProduct()
     this.loadRecommendedProducts()
@@ -310,15 +322,20 @@ export default {
       try {
         const response = await request(`/api/products/${productId}`)
         const data = await response.json()
+        // 转换图片路径
+        if (data.image) {
+          data.image = getProductImage(data.image)
+        }
         this.product = data
         this.generateProductImages(data.image)
+        console.log('✅ 商品加载成功:', data.name, '图片:', data.image)
       } catch (error) {
         console.error('Error loading product:', error)
         const fallbackProduct = {
           id: productId,
           name: 'Striped Star Thermal Flask',
           price: '26.99',
-          image: '/images/products/product-1.jpg',
+          image: getProductImage('/images/products/product-1.jpg'),
           description: 'Blue and white vertical stripes with fresh star pattern, comes with carry strap.',
           longDescription: 'Our Striped Star Thermal Flask features a refreshing blue and white striped design with star patterns. Made from 316 food-grade stainless steel with double-wall vacuum insulation, it keeps your drinks cold for 24 hours and hot for 12 hours. The included carry strap makes it perfect for on-the-go hydration.',
           series: 'summer-cool',
@@ -348,9 +365,14 @@ export default {
         const response = await request('/api/products')
         const data = await response.json()
         this.recommendedProducts = data
-          .filter(p => p.id !== this.$route.params.id)
+          .filter(p => p.id !== parseInt(this.$route.params.id))
           .sort(() => 0.5 - Math.random())
           .slice(0, 4)
+          .map(p => ({
+            ...p,
+            image: getProductImage(p.image)
+          }))
+        console.log('✅ 推荐商品加载成功:', this.recommendedProducts.map(p => ({ id: p.id, name: p.name, image: p.image })))
       } catch (error) {
         console.error('Error loading recommended products:', error)
         this.recommendedProducts = [
@@ -358,25 +380,25 @@ export default {
             id: 2,
             name: 'Fruit Party Straw Cup',
             price: '29.99',
-            image: '/images/products/product-2.jpg'
+            image: getProductImage('/images/products/product-2.jpg')
           },
           {
             id: 3,
             name: 'Hot Girl Large Thermal Flask',
             price: '34.99',
-            image: '/images/products/product-3.jpg'
+            image: getProductImage('/images/products/product-3.jpg')
           },
           {
             id: 5,
             name: 'Ballet Lace Bow Thermal Flask',
             price: '27.99',
-            image: '/images/products/product-5.jpg'
+            image: getProductImage('/images/products/product-5.jpg')
           },
           {
             id: 6,
             name: 'Cute Bunny Bow Thermal Flask',
             price: '24.99',
-            image: '/images/products/product-6.jpg'
+            image: getProductImage('/images/products/product-6.jpg')
           }
         ]
       }

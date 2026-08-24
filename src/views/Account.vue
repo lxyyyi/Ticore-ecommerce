@@ -213,72 +213,43 @@ export default {
   },
   methods: {
     async loadUser() {
+      const token = localStorage.getItem('token')
+      const userData = localStorage.getItem('user')
+
+      if (!token || !userData) {
+        // Not logged in - show login prompt (v-else in template)
+        this.user = null
+        return
+      }
+
+      this.user = JSON.parse(userData)
+      this.profile.email = this.user.email
+
+      // Fetch real user data from backend
       try {
-        const token = localStorage.getItem('token')
-        const userData = localStorage.getItem('user')
-        
-        if (token && userData) {
-          this.user = JSON.parse(userData)
-          this.profile.email = this.user.email
-          
-          // 从后端获取用户信息
-          try {
-            const response = await request('/api/users/profile', {
-              headers: {
-                'Authorization': `Bearer ${token}`
-              }
-            })
-            
-            if (response.ok) {
-              const userInfo = await response.json()
-              this.profile.name = userInfo.name
-              this.profile.phone = userInfo.phone || ''
-            } else {
-              // 使用默认值
-              this.profile.name = 'John Doe'
-              this.profile.phone = '+65 1234 5678'
-            }
-          } catch (error) {
-            console.error('Error fetching user profile:', error)
-            // 使用默认值
-            this.profile.name = 'John Doe'
-            this.profile.phone = '+65 1234 5678'
+        const response = await request('/api/users/profile', {
+          headers: {
+            'Authorization': `Bearer ${token}`
           }
-          
-          // 加载订单和地址
-          await this.loadOrders()
-          await this.loadAddresses()
-        } else {
-          // 即使没有用户信息，也显示默认数据
-          this.user = {
-            id: 1,
-            email: 'test@example.com',
-            name: 'John Doe'
-          }
-          this.profile.name = 'John Doe'
-          this.profile.email = 'test@example.com'
-          this.profile.phone = '+65 1234 5678'
-          
-          // 加载订单和地址
-          await this.loadOrders()
-          await this.loadAddresses()
+        })
+
+        if (response.ok) {
+          const userInfo = await response.json()
+          this.profile.name = userInfo.name || this.user.name || ''
+          this.profile.phone = userInfo.phone || ''
+        } else if (response.status === 401) {
+          // Token expired
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
+          this.user = null
+          return
         }
       } catch (error) {
-        console.error('Error loading user:', error)
-        // 使用默认值
-        this.user = {
-          id: 1,
-          email: 'test@example.com',
-          name: 'John Doe'
-        }
-        this.profile.name = 'John Doe'
-        this.profile.email = 'test@example.com'
-        this.profile.phone = '+65 1234 5678'
-        
-        // 加载订单和地址
-        await this.loadOrders()
-        await this.loadAddresses()
+        console.error('Error fetching user profile:', error)
       }
+
+      await this.loadOrders()
+      await this.loadAddresses()
     },
     async updateProfile() {
       try {
@@ -443,10 +414,10 @@ export default {
       console.log('Local addresses loaded:', this.addresses)
     },
     handleLogout() {
-      // 清除用户信息和token
-      localStorage.removeItem('user')
       localStorage.removeItem('token')
+      localStorage.removeItem('user')
       this.user = null
+      window.dispatchEvent(new CustomEvent('user-logout'))
       this.$router.push('/account/login')
     }
   }

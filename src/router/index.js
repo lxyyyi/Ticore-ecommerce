@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import OrderDetail from '../views/OrderDetail.vue'
 
 const routes = [
   {
@@ -64,12 +65,12 @@ const routes = [
   {
     path: '/account/orders',
     name: 'Orders',
-    component: () => import('../views/Orders.vue')
+    component: () => import('../views/Profile.vue')
   },
   {
     path: '/account/orders/:orderId',
     name: 'OrderDetail',
-    component: () => import('../views/OrderDetail.vue')
+    component: OrderDetail
   },
   {
     path: '/account/login',
@@ -102,8 +103,34 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior() {
-    // 始终滚动到顶部
     return { top: 0 }
+  }
+})
+
+// 路由守卫：未登录用户不能访问账户页面
+// 受保护路由（需要登录才能访问）
+const protectedRoutes = ['/account/profile', '/account/orders', '/account']
+// 公开认证路由（登录、注册页本身不需要登录，必须排除避免无限跳转）
+const publicAuthRoutes = ['/account/login', '/account/register']
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+
+  // 公开认证路由直接放行，避免无限跳转
+  if (publicAuthRoutes.includes(to.path)) {
+    next()
+    return
+  }
+
+  // 检查是否为受保护路由（精确匹配或以路径+斜杠开头）
+  const isProtected = protectedRoutes.some(route =>
+    to.path === route || to.path.startsWith(route + '/')
+  )
+
+  if (isProtected && !token) {
+    next('/account/login')
+  } else {
+    next()
   }
 })
 

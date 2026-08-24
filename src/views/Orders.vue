@@ -1,7 +1,7 @@
 <template>
-  <div class="orders">
+  <div class="orders" :class="{ 'orders-embedded': embedded }">
     <div class="container">
-      <h1 class="page-title">My Orders</h1>
+      <h1 class="page-title" v-if="!embedded">My Orders</h1>
       <div class="orders-content">
         <div class="orders-list">
           <div class="order-item" v-for="order in orders" :key="order.id">
@@ -50,6 +50,12 @@ import request from '../api/config'
 import { getProductImage } from '../utils/productImages';
 export default {
   name: 'Orders',
+  props: {
+    embedded: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       orders: []
@@ -507,5 +513,191 @@ export default {
   .shop-btn:hover {
     background: var(--color-gray-700);
   }
+}
+
+/* Embedded mode (for Profile page) */
+.orders-embedded {
+  padding: 0;
+}
+
+.orders-embedded .container {
+  max-width: 100%;
+  padding: 0;
+}
+
+.orders-embedded .orders-content {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 0;
+}
+
+.orders-embedded .order-item {
+  padding: 20px 0;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 8px;
+}
+
+.orders-embedded .order-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.orders-embedded .order-header {
+  margin-bottom: 12px;
+}
+
+.orders-embedded .order-info h3 {
+  font-size: 1.1rem;
+  color: #1a1a2e;
+  font-weight: 600;
+}
+
+.orders-embedded .order-date {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.orders-embedded .order-status {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.orders-embedded .order-status.Delivered {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.orders-embedded .order-status.Shipped {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.orders-embedded .order-status.Pending {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.orders-embedded .order-status.Cancelled {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.orders-embedded .product-image {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+}
+
+.orders-embedded .order-item-product {
+  padding: 10px 0;
+  gap: 14px;
+}
+
+.orders-embedded .product-info h4 {
+  font-size: 0.95rem;
+  color: #1a1a2e;
+  font-weight: 500;
+}
+
+.orders-embedded .product-info h4:hover {
+  color: #667eea;
+}
+
+.orders-embedded .product-quantity {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.orders-embedded .product-price {
+  color: #1a1a2e;
+  font-weight: 600;
+}
+
+.orders-embedded .order-total {
+  color: #1a1a2e;
+  font-weight: 500;
+}
+
+.orders-embedded .total-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.orders-embedded .order-footer {
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px solid #f5f5f5;
+}
+
+.orders-embedded .action-btn {
+  padding: 10px 25px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.orders-embedded .view-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+  font-weight: 600;
+}
+
+.orders-embedded .view-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+}
+
+.orders-embedded .reorder-btn {
+  background: #f0f0f0;
+  color: #555;
+}
+
+.orders-embedded .reorder-btn:hover {
+  background: #e0e0e0;
+}
+
+.orders-embedded .orders-empty {
+  padding: 50px 0;
+}
+
+.orders-embedded .orders-empty h3 {
+  color: #1a1a2e;
+  font-weight: 600;
+}
+
+.orders-embedded .orders-empty p {
+  color: #888;
+}
+
+.orders-embedded .shop-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 35px;
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.orders-embedded .shop-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+}
+
+.orders-embedded .orders-empty {
+  text-align: center;
+  padding: 40px 0 20px;
 }
 </style>

@@ -144,6 +144,28 @@ async function initializeDatabase() {
       console.log('Product data inserted successfully.');
     }
     
+    // 插入额外的吸管杯产品（如果不存在）
+    const extraProducts = [
+      ['Tropical Punch Straw Cup', 31.99, '/images/products/product-3.jpg', 'summer-cool', '24oz', 'straw-cup', 'Tropical fruit punch pattern with vibrant colors. Perfect for summer parties.', 100],
+      ['Sunset Beach Straw Cup', 28.99, '/images/products/product-4.jpg', 'summer-cool', '24oz', 'straw-cup', 'Sunset beach scene with palm trees and waves.', 100],
+      ['Cherry Blossom Straw Cup', 26.99, '/images/products/product-6.jpg', 'girly-dream', '24oz', 'straw-cup', 'Pink cherry blossom pattern with cute design.', 100],
+      ['Ocean Wave Straw Cup', 33.99, '/images/products/product-9.jpg', 'elegant-floral', '24oz', 'straw-cup', 'Elegant ocean wave pattern with gradient blue design.', 100],
+      ['Starry Sky Straw Cup', 29.99, '/images/products/product-12.jpg', 'fantasy-theme', '24oz', 'straw-cup', 'Starry night sky pattern with magical design.', 100]
+    ];
+    for (const product of extraProducts) {
+      const [existing] = await sequelize.query(
+        'SELECT id FROM products WHERE name = ? LIMIT 1',
+        { replacements: [product[0]] }
+      );
+      if (!existing || existing.length === 0) {
+        await sequelize.query(
+          'INSERT INTO products (name, price, image, series, capacity, category, description, stock, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
+          { replacements: product }
+        );
+      }
+    }
+    console.log('Extra straw-cup products inserted successfully.');
+    
     // 创建索引（MySQL 不支持 CREATE INDEX IF NOT EXISTS，使用存储过程）
     const createIndexIfNotExists = async (indexName, tableName, columnName) => {
       try {

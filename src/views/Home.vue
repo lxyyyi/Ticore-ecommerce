@@ -23,8 +23,8 @@
               <h1 class="hero-title">{{ slide.title }}</h1>
               <h2 class="hero-subtitle">{{ slide.subtitle }}</h2>
               <div class="hero-buttons">
-                <router-link :to="slide.link" class="hero-btn primary">{{ slide.primaryButton }}</router-link>
-                <router-link v-if="slide.secondaryButton" :to="slide.secondaryLink" class="hero-btn secondary">{{ slide.secondaryButton }}</router-link>
+                <router-link :to="slide.link" class="hero-btn primary" @click.stop @touchstart.stop @touchend.stop>{{ slide.primaryButton }}</router-link>
+                <router-link v-if="slide.secondaryButton" :to="slide.secondaryLink" class="hero-btn secondary" @click.stop @touchstart.stop @touchend.stop>{{ slide.secondaryButton }}</router-link>
               </div>
             </div>
           </div>
@@ -36,6 +36,8 @@
             class="indicator"
             :class="{ active: index === currentSlide }"
             @click="currentSlide = index"
+            @touchstart.stop
+            @touchend.stop
             :aria-label="`Go to slide ${index + 1}`"
           ></button>
         </div>
@@ -67,7 +69,7 @@
           >
             <router-link :to="`/product/${product.id}`" class="product-link">
               <div class="product-image-container">
-                <img :src="product.image" :alt="product.name" class="product-image" loading="lazy">
+                <img :src="product.image" :alt="product.name" class="product-image" :loading="index < 4 ? 'eager' : 'lazy'" decoding="async" width="400" height="300" :fetchpriority="index < 2 ? 'high' : 'auto'">
                 <span class="series-tag" :style="{ background: getSeriesColor(product.series) }">{{ getSeriesLabel(product.series) }}</span>
                 <div class="product-overlay">
                   <button class="quick-add" @click.stop="addToCart(product)">Add to Cart</button>
@@ -101,7 +103,7 @@
           >
             <router-link :to="item.link" class="series-link">
               <div class="series-image">
-                <img :src="item.image" :alt="item.title" loading="lazy">
+                <img :src="item.image" :alt="item.title" :loading="i < 2 ? 'eager' : 'lazy'" decoding="async" width="400" height="300">
               </div>
               <div class="series-info">
                 <h3>{{ item.title }}</h3>
@@ -161,7 +163,7 @@
             class="gallery-item scroll-animate"
             :data-delay="(i * 0.1) + 0.2"
           >
-            <img :src="img" :alt="`Customer photo ${i + 1}`" loading="lazy">
+            <img :src="img" :alt="`Customer photo ${i + 1}`" loading="lazy" decoding="async" width="400" height="400">
           </div>
         </div>
 
@@ -201,6 +203,7 @@ export default {
       observer: null,
       touchStartX: 0,
       touchMoveX: 0,
+      swipeDetected: false,
       isPaused: false,
       activeFilter: 'all',
       email: '',
@@ -209,7 +212,7 @@ export default {
           title: 'Colorful Tumblers for Your Everyday Life',
           subtitle: 'Multiple stylish series & colors available',
           image: '/images/products/product-2.jpg',
-          link: '/catalog?series=straw-cup',
+          link: '/catalog?category=straw-cup',
           primaryButton: 'Shop Now',
           secondaryLink: '/catalog',
           secondaryButton: 'Explore Colors'
@@ -235,10 +238,10 @@ export default {
       ],
       seriesFilters: [
         { label: 'All', value: 'all' },
-        { label: 'Thermos Cup', value: 'tumbler' },
-        { label: 'Straw Cup', value: 'straw-cup' },
-        { label: 'Summer Series', value: 'summer-cool' },
-        { label: 'Hot Girl Series', value: 'sweet-cool' }
+        { label: 'Thermos Cup', value: 'category:tumbler' },
+        { label: 'Straw Cup', value: 'category:straw-cup' },
+        { label: 'Summer Series', value: 'series:summer-cool' },
+        { label: 'Hot Girl Series', value: 'series:sweet-cool' }
       ],
       seriesCards: [
         {
@@ -313,7 +316,46 @@ export default {
       if (this.activeFilter === 'all') {
         return this.products
       }
-      return this.products.filter(p => p.series === this.activeFilter)
+      // 解析筛选值，支持 'category:xxx' 和 'series:xxx' 格式
+      const [type, value] = this.activeFilter.split(':')
+      if (type === 'category') {
+        // 按 category 筛选，tumbler 需要包含 'tumbler' 和 'large-tumbler'
+        if (value === 'tumbler') {
+          return this.products.filter(p => p.category === 'tumbler' || p.category === 'large-tumbler')
+        }
+        return this.products.filter(p => p.category === value)
+      } else if (type === 'series') {
+        // 按 series 筛选
+        return this.products.filter(p => p.series === value)
+      }
+      return this.products
+    }
+  },
+  watch: {
+    activeFilter() {
+      // 筛选变化后，重新触发产品卡片动画
+      this.$nextTick(() => {
+        setTimeout(() => {
+          // Re-observe new product cards and force animate-in for visible ones
+          const productCards = document.querySelectorAll('.product-card.scroll-animate')
+          productCards.forEach(el => {
+            el.classList.remove('animate-in')
+            // Force reflow then add animate-in to trigger transition
+            void el.offsetHeight
+            el.classList.add('animate-in')
+          })
+          // Also ensure other scroll-animate elements in viewport are visible
+          const otherElements = document.querySelectorAll('.scroll-animate:not(.product-card)')
+          otherElements.forEach(el => {
+            if (!el.classList.contains('animate-in')) {
+              const rect = el.getBoundingClientRect()
+              if (rect.top < window.innerHeight && rect.bottom > 0) {
+                el.classList.add('animate-in')
+              }
+            }
+          })
+        }, 50)
+      })
     }
   },
   mounted() {
@@ -368,13 +410,38 @@ export default {
       this.isPaused = false
     },
     handleTouchStart(e) {
+      if (e.target.closest('.hero-buttons') || e.target.closest('.hero-btn') || e.target.closest('.indicator')) {
+        this.touchStartX = 0
+        this.touchMoveX = 0
+        this.swipeDetected = false
+        return;
+      }
       this.touchStartX = e.changedTouches[0].screenX
+      this.touchMoveX = e.changedTouches[0].screenX
+      this.swipeDetected = false
     },
     handleTouchMove(e) {
+      if (e.target.closest('.hero-buttons') || e.target.closest('.hero-btn') || e.target.closest('.indicator')) {
+        return;
+      }
       this.touchMoveX = e.changedTouches[0].screenX
+      
+      if (!this.swipeDetected && this.touchStartX !== this.touchMoveX) {
+        const diff = this.touchStartX - this.touchMoveX
+        if (Math.abs(diff) > 10) {
+          this.swipeDetected = true
+          e.preventDefault()
+        }
+      }
     },
-    handleTouchEnd() {
-      if (this.touchStartX !== this.touchMoveX) {
+    handleTouchEnd(e) {
+      if (e.target.closest('.hero-buttons') || e.target.closest('.hero-btn') || e.target.closest('.indicator')) {
+        this.touchStartX = 0
+        this.touchMoveX = 0
+        this.swipeDetected = false
+        return
+      }
+      if (this.swipeDetected && this.touchStartX !== this.touchMoveX) {
         const diff = this.touchStartX - this.touchMoveX
         if (Math.abs(diff) > 50) {
           if (diff > 0) {
@@ -386,6 +453,7 @@ export default {
       }
       this.touchStartX = 0
       this.touchMoveX = 0
+      this.swipeDetected = false
     },
     async loadProducts() {
       try {
@@ -395,16 +463,31 @@ export default {
       } catch (error) {
         console.error('Error loading products:', error)
         this.products = [
-          { id: 1, name: 'Striped Star Thermal Flask', price: 26.99, image: getProductImage('/images/products/product-1.jpg'), series: 'summer-cool' },
-          { id: 2, name: 'Fruit Party Straw Cup', price: 29.99, image: getProductImage('/images/products/product-2.jpg'), series: 'summer-cool' },
-          { id: 3, name: 'Hot Girl Large Thermal Flask', price: 34.99, image: getProductImage('/images/products/product-3.jpg'), series: 'sweet-cool' },
-          { id: 4, name: 'Punk Rivet Thermal Flask', price: 28.99, image: getProductImage('/images/products/product-4.jpg'), series: 'sweet-cool' },
-          { id: 5, name: 'Ballet Lace Bow Thermal Flask', price: 27.99, image: getProductImage('/images/products/product-5.jpg'), series: 'girly-dream' },
-          { id: 6, name: 'Cute Bunny Bow Thermal Flask', price: 24.99, image: getProductImage('/images/products/product-6.jpg'), series: 'girly-dream' },
-          { id: 7, name: 'Lily Floral Thermal Flask', price: 29.99, image: getProductImage('/images/products/product-7.jpg'), series: 'elegant-floral' },
-          { id: 8, name: 'Spring Garden Ceramic Mug', price: 19.99, image: getProductImage('/images/products/product-8.jpg'), series: 'elegant-floral' }
+          { id: 1, name: 'Striped Star Thermal Flask', price: 26.99, image: getProductImage('/images/products/product-1.jpg'), series: 'summer-cool', category: 'tumbler' },
+          { id: 2, name: 'Fruit Party Straw Cup', price: 29.99, image: getProductImage('/images/products/product-2.jpg'), series: 'summer-cool', category: 'straw-cup' },
+          { id: 3, name: 'Hot Girl Large Thermal Flask', price: 34.99, image: getProductImage('/images/products/product-3.jpg'), series: 'sweet-cool', category: 'large-tumbler' },
+          { id: 4, name: 'Punk Rivet Thermal Flask', price: 28.99, image: getProductImage('/images/products/product-4.jpg'), series: 'sweet-cool', category: 'tumbler' },
+          { id: 5, name: 'Ballet Lace Bow Thermal Flask', price: 27.99, image: getProductImage('/images/products/product-5.jpg'), series: 'girly-dream', category: 'tumbler' },
+          { id: 6, name: 'Cute Bunny Bow Thermal Flask', price: 24.99, image: getProductImage('/images/products/product-6.jpg'), series: 'girly-dream', category: 'tumbler' },
+          { id: 7, name: 'Lily Floral Thermal Flask', price: 29.99, image: getProductImage('/images/products/product-7.jpg'), series: 'elegant-floral', category: 'tumbler' },
+          { id: 8, name: 'Spring Garden Ceramic Mug', price: 19.99, image: getProductImage('/images/products/product-8.jpg'), series: 'elegant-floral', category: 'mug' }
         ]
       }
+      // 数据加载完成后，触发产品卡片的滚动动画
+      this.$nextTick(() => {
+        setTimeout(() => {
+          const elements = document.querySelectorAll('.scroll-animate')
+          elements.forEach(el => {
+            if (!el.classList.contains('animate-in')) {
+              // 如果元素在视口内，直接添加 animate-in
+              const rect = el.getBoundingClientRect()
+              if (rect.top < window.innerHeight && rect.bottom > 0) {
+                el.classList.add('animate-in')
+              }
+            }
+          })
+        }, 100)
+      })
     },
     addToCart(product) {
       const cart = JSON.parse(localStorage.getItem('cart') || '[]')
@@ -465,7 +548,7 @@ export default {
 .hero-carousel {
   position: relative;
   height: 100%;
-  touch-action: pan-y;
+  touch-action: manipulation;
 }
 
 .carousel-slide {
@@ -481,11 +564,13 @@ export default {
   background-position: center;
   background-repeat: no-repeat;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .carousel-slide.active {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .carousel-overlay {
@@ -493,6 +578,7 @@ export default {
   inset: 0;
   background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%);
   z-index: 1;
+  pointer-events: none;
 }
 
 .hero-content {
@@ -533,6 +619,7 @@ export default {
   gap: var(--space-md);
   justify-content: center;
   flex-wrap: wrap;
+  pointer-events: auto;
 }
 
 .hero-btn {
@@ -547,9 +634,13 @@ export default {
   text-decoration: none;
   transition: all var(--transition-base);
   min-width: 140px;
+  min-height: 44px;
   text-align: center;
   cursor: pointer;
   border: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hero-btn.primary {
@@ -594,6 +685,10 @@ export default {
   border: none;
   cursor: pointer;
   transition: all var(--transition-base);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 20px;
+  min-width: 20px;
 }
 
 .indicator:hover {
@@ -747,10 +842,12 @@ export default {
   opacity: 0;
   transition: opacity var(--transition-base);
   z-index: 1;
+  pointer-events: none;
 }
 
 .product-card:hover .product-overlay {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .quick-add {
@@ -767,11 +864,13 @@ export default {
   transform: translateY(100%);
   opacity: 0;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .product-card:hover .quick-add {
   transform: translateY(0);
   opacity: 1;
+  pointer-events: auto;
 }
 
 .quick-add:hover {

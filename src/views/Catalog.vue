@@ -56,7 +56,7 @@
               <button
                 class="filter-chip"
                 :class="{ active: !selectedSeries }"
-                @click="selectedSeries = ''; showMobileFilters = false"
+                @click="selectedSeries = ''; syncQueryToFilters(); showMobileFilters = false"
               >
                 All
               </button>
@@ -65,7 +65,7 @@
                 :key="s"
                 class="filter-chip"
                 :class="{ active: selectedSeries === s }"
-                @click="selectedSeries = s; showMobileFilters = false"
+                @click="selectedSeries = s; syncQueryToFilters(); showMobileFilters = false"
               >
                 {{ formatSeriesName(s) }}
               </button>
@@ -79,7 +79,7 @@
               <button
                 class="filter-chip"
                 :class="{ active: !selectedCategory }"
-                @click="selectedCategory = ''; showMobileFilters = false"
+                @click="selectedCategory = ''; syncQueryToFilters(); showMobileFilters = false"
               >
                 All
               </button>
@@ -88,7 +88,7 @@
                 :key="cat.id"
                 class="filter-chip"
                 :class="{ active: selectedCategory === cat.id }"
-                @click="selectedCategory = cat.id; showMobileFilters = false"
+                @click="selectedCategory = cat.id; syncQueryToFilters(); showMobileFilters = false"
               >
                 {{ cat.name }}
               </button>
@@ -102,35 +102,35 @@
               <button
                 class="filter-chip"
                 :class="{ active: !priceMin && !priceMax }"
-                @click="priceMin = ''; priceMax = ''"
+                @click="priceMin = ''; priceMax = ''; syncQueryToFilters(); displayCount = 12;"
               >
                 All
               </button>
               <button
                 class="filter-chip"
-                :class="{ active: !priceMin && priceMax === 25 }"
-                @click="priceMin = ''; priceMax = 25"
+                :class="{ active: !priceMin && priceMax === '25' }"
+                @click="priceMin = ''; priceMax = '25'; syncQueryToFilters(); displayCount = 12;"
               >
                 Under $25
               </button>
               <button
                 class="filter-chip"
-                :class="{ active: priceMin === 25 && priceMax === 30 }"
-                @click="priceMin = 25; priceMax = 30"
+                :class="{ active: priceMin === '25' && priceMax === '30' }"
+                @click="priceMin = '25'; priceMax = '30'; syncQueryToFilters(); displayCount = 12;"
               >
                 $25 – $30
               </button>
               <button
                 class="filter-chip"
-                :class="{ active: priceMin === 30 && priceMax === 35 }"
-                @click="priceMin = 30; priceMax = 35"
+                :class="{ active: priceMin === '30' && priceMax === '35' }"
+                @click="priceMin = '30'; priceMax = '35'; syncQueryToFilters(); displayCount = 12;"
               >
                 $30 – $35
               </button>
               <button
                 class="filter-chip"
-                :class="{ active: priceMin === 35 && !priceMax }"
-                @click="priceMin = 35; priceMax = ''"
+                :class="{ active: priceMin === '35' && !priceMax }"
+                @click="priceMin = '35'; priceMax = ''; syncQueryToFilters(); displayCount = 12;"
               >
                 $35+
               </button>
@@ -148,7 +148,7 @@
                 :class="{ active: selectedColor === color.name }"
                 :style="{ backgroundColor: color.hex }"
                 :title="color.label"
-                @click="selectedColor = selectedColor === color.name ? '' : color.name"
+                @click="selectedColor = selectedColor === color.name ? '' : color.name; syncQueryToFilters(); displayCount = 12;"
                 aria-label="Filter by {{ color.label }}"
               >
                 <svg
@@ -248,14 +248,17 @@
               v-for="(product, index) in displayProducts"
               :key="product.id"
               :data-index="index"
+              @click="goToProduct(product)"
             >
               <div class="product-image-wrap">
-                <router-link :to="`/product/${product.id}`" class="product-image-link">
+                <router-link :to="`/product/${product.id}`" class="product-image-link" @click.stop>
                   <img
                     :src="product.image"
                     :alt="product.name"
                     class="product-image"
                     loading="lazy"
+                    width="400"
+                    height="300"
                   />
                 </router-link>
 
@@ -276,7 +279,7 @@
                 <div class="product-hover">
                   <button
                     class="add-to-cart-slide"
-                    @click="addToCart(product)"
+                    @click.stop="addToCart(product)"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -298,7 +301,7 @@
                   product.category || 'Accessories'
                 }}</span>
                 <h3 class="product-name">
-                  <router-link :to="`/product/${product.id}`">{{
+                  <router-link :to="`/product/${product.id}`" @click.stop>{{
                     product.name
                   }}</router-link>
                 </h3>
@@ -574,35 +577,64 @@ export default {
     },
   },
   mounted() {
-    const query = this.$route.query;
-    if (query.series) {
-      this.selectedSeries = query.series;
-    }
-    if (query.capacity) {
-      this.selectedCapacity = query.capacity;
-    }
-    if (query.category) {
-      this.selectedCategory = query.category;
-    }
-    if (query.search) {
-      this.searchQuery = query.search;
-    }
-
+    this.applyQueryFilters();
     this.loadProducts();
     this.loadNewArrivals();
   },
   watch: {
-    '$route.query.search'(newVal) {
-      this.searchQuery = newVal || '';
+    '$route.query': {
+      deep: true,
+      handler() {
+        this.applyQueryFilters();
+      },
     },
   },
   methods: {
+    normalizeFilterParam(val) {
+      if (!val) return '';
+      return String(val).trim().toLowerCase().replace(/\s+/g, '-');
+    },
+    applyQueryFilters() {
+      const q = this.$route.query;
+      if (q.series) this.selectedSeries = this.normalizeFilterParam(q.series);
+      else this.selectedSeries = '';
+      if (q.capacity) this.selectedCapacity = this.normalizeFilterParam(q.capacity);
+      else this.selectedCapacity = '';
+      if (q.category) this.selectedCategory = this.normalizeFilterParam(q.category);
+      else this.selectedCategory = '';
+      if (q.search) this.searchQuery = String(q.search).trim();
+      else this.searchQuery = '';
+      if (q.priceMin) this.priceMin = String(q.priceMin).trim();
+      else this.priceMin = '';
+      if (q.priceMax) this.priceMax = String(q.priceMax).trim();
+      else this.priceMax = '';
+      if (q.color) this.selectedColor = String(q.color).trim();
+      else this.selectedColor = '';
+      if (q.sort) this.sortOption = String(q.sort).trim();
+      else this.sortOption = 'default';
+    },
+    syncQueryToFilters() {
+      const query = {};
+      if (this.selectedSeries) query.series = this.selectedSeries;
+      if (this.selectedCapacity) query.capacity = this.selectedCapacity;
+      if (this.selectedCategory) query.category = this.selectedCategory;
+      if (this.searchQuery) query.search = this.searchQuery;
+      if (this.priceMin) query.priceMin = this.priceMin;
+      if (this.priceMax) query.priceMax = this.priceMax;
+      if (this.selectedColor) query.color = this.selectedColor;
+      if (this.sortOption && this.sortOption !== 'default') query.sort = this.sortOption;
+      this.$router.replace({ query }).catch(() => {});
+    },
     formatSeriesName(series) {
       if (!series) return '';
       return series
         .split('-')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
+    },
+    goToProduct(product) {
+      console.log('跳转商品 id:', product.id, '名称:', product.name);
+      this.$router.push(`/product/${product.id}`);
     },
     getSeriesSwatch(series) {
       return this.seriesColorMap[series] || '#F5A623';
@@ -632,9 +664,11 @@ export default {
     },
     sortProducts() {
       this.displayCount = 12;
+      this.syncQueryToFilters();
     },
     applyPriceFilter() {
       this.displayCount = 12;
+      this.syncQueryToFilters();
     },
     clearFilters() {
       this.selectedCategory = '';
@@ -645,6 +679,8 @@ export default {
       this.priceMax = '';
       this.sortOption = 'default';
       this.displayCount = 12;
+      this.searchQuery = '';
+      this.$router.replace({ query: {} }).catch(() => {});
     },
     loadMore() {
       this.displayCount += 12;
@@ -659,196 +695,268 @@ export default {
     },
     async loadProducts() {
       try {
-        const params = new URLSearchParams();
-        if (this.selectedSeries) params.append('series', this.selectedSeries);
-        if (this.selectedCapacity) params.append('capacity', this.selectedCapacity);
-        if (this.selectedCategory) params.append('category', this.selectedCategory);
-
-        const response = await request(`/api/products?${params.toString()}`);
+        const response = await request('/api/products');
         const data = await response.json();
-        this.products = data.map(p => ({ ...p, image: getProductImage(p.image) }));
+        if (data && data.length > 0) {
+          this.products = data.map(p => ({ ...p, image: getProductImage(p.image) }));
+          this.updateCategoryCounts();
+        } else {
+          console.warn('API returned empty products, using fallback data');
+          this.products = this.getFallbackProducts();
+          this.updateCategoryCounts();
+        }
       } catch (error) {
         console.error('Error loading products:', error);
-        const fallbackProducts = [
-          {
-            id: 1,
-            name: 'Striped Star Thermal Flask',
-            price: 26.99,
-            image: '/images/products/product-1.jpg',
-            series: 'summer-cool',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: true,
-            isSale: false,
-            rating: 4.7,
-            reviews: 45,
-            description: 'Blue and white stripes with star pattern',
-          },
-          {
-            id: 2,
-            name: 'Fruit Party Straw Cup',
-            price: 29.99,
-            image: '/images/products/product-2.jpg',
-            series: 'summer-cool',
-            capacity: '24oz',
-            category: 'straw-cup',
-            isNew: true,
-            isSale: false,
-            rating: 4.8,
-            reviews: 67,
-            description: 'Fruit pattern transparent straw cup',
-          },
-          {
-            id: 3,
-            name: 'Hot Girl Large Thermal Flask',
-            price: 34.99,
-            originalPrice: 39.99,
-            image: '/images/products/product-3.jpg',
-            series: 'sweet-cool',
-            capacity: '32oz',
-            category: 'large-tumbler',
-            isNew: false,
-            isSale: true,
-            rating: 4.6,
-            reviews: 89,
-            description: 'Y2K style large capacity flask',
-          },
-          {
-            id: 4,
-            name: 'Punk Rivet Thermal Flask',
-            price: 28.99,
-            image: '/images/products/product-4.jpg',
-            series: 'sweet-cool',
-            capacity: '20oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: false,
-            rating: 4.5,
-            reviews: 34,
-            description: 'Punk rivet and chain design',
-          },
-          {
-            id: 5,
-            name: 'Ballet Lace Bow Thermal Flask',
-            price: 27.99,
-            image: '/images/products/product-5.jpg',
-            series: 'girly-dream',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: true,
-            isSale: false,
-            rating: 4.9,
-            reviews: 56,
-            description: 'Lace trim with ballet bow',
-          },
-          {
-            id: 6,
-            name: 'Cute Bunny Bow Thermal Flask',
-            price: 24.99,
-            image: '/images/products/product-6.jpg',
-            series: 'girly-dream',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: false,
-            rating: 4.7,
-            reviews: 78,
-            description: 'Cute bunny pattern flask',
-          },
-          {
-            id: 7,
-            name: 'Lily Floral Thermal Flask',
-            price: 29.99,
-            image: '/images/products/product-7.jpg',
-            series: 'elegant-floral',
-            capacity: '20oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: false,
-            rating: 4.8,
-            reviews: 41,
-            description: 'Elegant lily floral design',
-          },
-          {
-            id: 8,
-            name: 'Spring Garden Ceramic Mug',
-            price: 19.99,
-            image: '/images/products/product-8.jpg',
-            series: 'elegant-floral',
-            capacity: '12oz',
-            category: 'mug',
-            isNew: true,
-            isSale: false,
-            rating: 4.6,
-            reviews: 23,
-            description: 'Ceramic mug with floral pattern',
-          },
-          {
-            id: 9,
-            name: 'Ginkgo Autumn Thermal Flask',
-            price: 26.99,
-            image: '/images/products/product-9.jpg',
-            series: 'elegant-floral',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: false,
-            rating: 4.5,
-            reviews: 37,
-            description: 'Golden ginkgo leaf design',
-          },
-          {
-            id: 10,
-            name: 'Classic Polka Dot Flask',
-            price: 22.99,
-            originalPrice: 27.99,
-            image: '/images/products/product-10.jpg',
-            series: 'classic-minimalist',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: true,
-            rating: 4.4,
-            reviews: 92,
-            description: 'Timeless polka dot pattern',
-          },
-          {
-            id: 11,
-            name: 'Quilted Diamond Pattern Flask',
-            price: 25.99,
-            image: '/images/products/product-11.jpg',
-            series: 'classic-minimalist',
-            capacity: '16oz',
-            category: 'tumbler',
-            isNew: false,
-            isSale: false,
-            rating: 4.6,
-            reviews: 28,
-            description: 'Chanel-style quilted pattern',
-          },
-          {
-            id: 12,
-            name: 'Starry Night Glow Flask',
-            price: 32.99,
-            image: '/images/products/product-12.jpg',
-            series: 'fantasy-theme',
-            capacity: '20oz',
-            category: 'tumbler',
-            isNew: true,
-            isSale: false,
-            rating: 4.9,
-            reviews: 51,
-            description: 'Glow-in-the-dark star pattern',
-          },
-        ];
-        this.products = fallbackProducts.map(p => ({ ...p, image: getProductImage(p.image) }));
+        this.products = this.getFallbackProducts();
+        this.updateCategoryCounts();
       }
+    },
+    updateCategoryCounts() {
+      this.categories = this.categories.map(cat => ({
+        ...cat,
+        count: this.products.filter(p => p.category === cat.id).length,
+      }));
+    },
+    getFallbackProducts() {
+      const fallbackProducts = [
+        {
+          id: 1,
+          name: 'Striped Star Thermal Flask',
+          price: 26.99,
+          image: '/images/products/product-1.jpg',
+          series: 'summer-cool',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.7,
+          reviews: 45,
+          description: 'Blue and white stripes with star pattern',
+        },
+        {
+          id: 2,
+          name: 'Fruit Party Straw Cup',
+          price: 29.99,
+          image: '/images/products/product-2.jpg',
+          series: 'summer-cool',
+          capacity: '24oz',
+          category: 'straw-cup',
+          isNew: true,
+          isSale: false,
+          rating: 4.8,
+          reviews: 67,
+          description: 'Fruit pattern transparent straw cup',
+        },
+        {
+          id: 3,
+          name: 'Hot Girl Large Thermal Flask',
+          price: 34.99,
+          originalPrice: 39.99,
+          image: '/images/products/product-3.jpg',
+          series: 'sweet-cool',
+          capacity: '32oz',
+          category: 'large-tumbler',
+          isNew: false,
+          isSale: true,
+          rating: 4.6,
+          reviews: 89,
+          description: 'Y2K style large capacity flask',
+        },
+        {
+          id: 4,
+          name: 'Punk Rivet Thermal Flask',
+          price: 28.99,
+          image: '/images/products/product-4.jpg',
+          series: 'sweet-cool',
+          capacity: '20oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.5,
+          reviews: 34,
+          description: 'Punk rivet and chain design',
+        },
+        {
+          id: 5,
+          name: 'Ballet Lace Bow Thermal Flask',
+          price: 27.99,
+          image: '/images/products/product-5.jpg',
+          series: 'girly-dream',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.9,
+          reviews: 56,
+          description: 'Lace trim with ballet bow',
+        },
+        {
+          id: 6,
+          name: 'Cute Bunny Bow Thermal Flask',
+          price: 24.99,
+          image: '/images/products/product-6.jpg',
+          series: 'girly-dream',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.7,
+          reviews: 78,
+          description: 'Cute bunny pattern flask',
+        },
+        {
+          id: 7,
+          name: 'Lily Floral Thermal Flask',
+          price: 29.99,
+          image: '/images/products/product-7.jpg',
+          series: 'elegant-floral',
+          capacity: '20oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.8,
+          reviews: 41,
+          description: 'Elegant lily floral design',
+        },
+        {
+          id: 8,
+          name: 'Spring Garden Ceramic Mug',
+          price: 19.99,
+          image: '/images/products/product-8.jpg',
+          series: 'elegant-floral',
+          capacity: '12oz',
+          category: 'mug',
+          isNew: true,
+          isSale: false,
+          rating: 4.6,
+          reviews: 23,
+          description: 'Ceramic mug with floral pattern',
+        },
+        {
+          id: 9,
+          name: 'Ginkgo Autumn Thermal Flask',
+          price: 26.99,
+          image: '/images/products/product-9.jpg',
+          series: 'elegant-floral',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.5,
+          reviews: 37,
+          description: 'Golden ginkgo leaf design',
+        },
+        {
+          id: 10,
+          name: 'Classic Polka Dot Flask',
+          price: 22.99,
+          originalPrice: 27.99,
+          image: '/images/products/product-10.jpg',
+          series: 'classic-minimalist',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: true,
+          rating: 4.4,
+          reviews: 92,
+          description: 'Timeless polka dot pattern',
+        },
+        {
+          id: 11,
+          name: 'Quilted Diamond Pattern Flask',
+          price: 25.99,
+          image: '/images/products/product-11.jpg',
+          series: 'classic-minimalist',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.6,
+          reviews: 28,
+          description: 'Chanel-style quilted pattern',
+        },
+        {
+          id: 12,
+          name: 'Starry Night Glow Flask',
+          price: 32.99,
+          image: '/images/products/product-12.jpg',
+          series: 'fantasy-theme',
+          capacity: '20oz',
+          category: 'tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.9,
+          reviews: 51,
+          description: 'Glow-in-the-dark star pattern',
+        },
+        {
+          id: 13,
+          name: 'Desert Cactus Thermal Flask',
+          price: 24.99,
+          image: '/images/products/product-13.jpg',
+          series: 'fantasy-theme',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: false,
+          isSale: false,
+          rating: 4.5,
+          reviews: 33,
+          description: 'Desert sunset cactus pattern',
+        },
+        {
+          id: 14,
+          name: 'Aladdin Magic Thermal Flask',
+          price: 30.99,
+          image: '/images/products/product-14.jpg',
+          series: 'fantasy-theme',
+          capacity: '20oz',
+          category: 'tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.7,
+          reviews: 44,
+          description: 'Arabian floral design',
+        },
+        {
+          id: 15,
+          name: 'Christmas Fair Isle Bear Flask',
+          price: 27.99,
+          image: '/images/products/product-15.jpg',
+          series: 'holiday-limited',
+          capacity: '16oz',
+          category: 'tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.8,
+          reviews: 29,
+          description: 'Fair Isle snowflake and bear pattern',
+        },
+        {
+          id: 16,
+          name: 'Pearl Handle Large Flask',
+          price: 39.99,
+          image: '/images/products/product-16.jpg',
+          series: 'luxury-premium',
+          capacity: '32oz',
+          category: 'large-tumbler',
+          isNew: true,
+          isSale: false,
+          rating: 4.9,
+          reviews: 57,
+          description: 'Pearl handle luxury design',
+        },
+      ];
+      return fallbackProducts.map(p => ({ ...p, image: getProductImage(p.image) }));
     },
     async loadNewArrivals() {
       try {
         const response = await request('/api/products/new-arrivals');
         const data = await response.json();
-        this.newArrivals = data.map(p => ({ ...p, image: getProductImage(p.image) }));
+        if (data && data.length > 0) {
+          this.newArrivals = data.map(p => ({ ...p, image: getProductImage(p.image) }));
+        } else {
+          this.newArrivals = this.products.slice(0, 12);
+        }
       } catch (error) {
         console.error('Error loading new arrivals:', error);
         this.newArrivals = this.products.slice(0, 12);
@@ -1373,6 +1481,7 @@ export default {
   opacity: 0;
   transition: opacity var(--transition-base);
   z-index: 3;
+  pointer-events: none;
 }
 
 .product-card:hover .product-hover {
@@ -1398,6 +1507,7 @@ export default {
   opacity: 0;
   transition: all var(--transition-base);
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.4);
+  pointer-events: auto;
 }
 
 .product-card:hover .add-to-cart-slide {

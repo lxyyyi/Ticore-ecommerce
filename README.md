@@ -19,13 +19,13 @@ Ticore 是一个功能完整的跨境电商网站，专注于高端不锈钢饮�
 ### 智能客服助手（Dify Chatbot）
 - **AI 智能问答**: 7x24小时在线服务，基于知识库自动回答常见问题
 - **中英双语**: 自动识别用户语言，提供双语服务
-- **对话记忆持久化**: 同一设备刷新页面、关闭网页重开，历史对话完整保留
+- **对话记忆管理**: `conversation_id` 由 Dify SDK 自动生成与管理（标准 UUID 格式）
 - **用户信息同步**: 登录/注册后自动同步用户姓名、邮箱到客服系统
 - **批量采购对接**: 识别批发需求，自动收集客户信息并引导登记
 - **商品咨询**: 解答产品材质、规格、价格等问题
 - **订单支持**: 查询订单状态、物流追踪、退换货流程指导
-- **页面来源追踪**: 客服后台可查看用户浏览页面
-- **Apple 风格设计**: 弹窗圆角、主题色、悬停动画效果
+- **页面来源追踪**: 客服后台可查看用户浏览页面（page_url / page_title / language）
+- **品牌色设计**: 品牌蓝 `#1C64F2`、圆形气泡、scale 悬停动画、移动端全屏弹窗
 - **固定定位**: 弹窗始终固定在右下角，不受页面滚动影响
 
 ### 设计特色
@@ -74,7 +74,10 @@ Ticore/
 ├── vite.config.js          # Vite 配置
 ├── README.md               # 项目说明文档
 ├── docs/                   # 文档目录
-│   └── FAQ.md              # 智能客服FAQ知识库
+│   ├── FAQ.md              # 智能客服FAQ知识库（合并版，作参考）
+│   ├── Product-FAQ.md      # 产品知识库（Product KB：材质/系列/SKU/保养）
+│   ├── Policy-FAQ.md       # 政策知识库（Policy KB：退换货/物流/支付/批发）
+│   └── policies/           # 详细政策条款文档
 ├── backend/                # 后端代码
 │   ├── config/             # 配置文件
 │   │   ├── db.js          # 数据库连接
@@ -234,9 +237,9 @@ npm run build
 | DELETE | `/api/products/:id` | 删除商品（管理员） |
 
 **筛选参数**:
-- `series` - 系列（mediterranean, ashstone, baroque, splash-party, classic, sport）
-- `capacity` - 容量（50oz, 24oz, 20oz, 16oz, 10oz, 6oz）
-- `category` - 类别（bottle, tumbler, wine-chiller）
+- `series` - 系列（summer-cool, sweet-cool, girly-dream, elegant-floral, classic-minimalist, fantasy-theme, holiday-limited, luxury-premium）
+- `capacity` - 容量（12oz, 16oz, 20oz, 24oz, 32oz）
+- `category` - 类别（tumbler, large-tumbler, straw-cup, mug）
 
 ### 用户相关
 | 方法 | 路径 | 描述 |
@@ -309,9 +312,11 @@ npm run build
 ### 核心特性
 
 #### 对话记忆持久化
-- **登录用户**: 使用网站用户ID作为 `conversation_id`，多设备登录后对话历史一致
-- **游客用户**: 使用 `localStorage` 生成随机UUID，刷新页面/关闭网页重开后自动复用
-- **效果**: 同一设备刷新页面、关闭网页重开，历史对话完整保留
+- **会话管理**: `conversation_id` 由 Dify SDK 自动生成与管理（必须为标准 UUID 格式）
+- **设计取舍**: 早期版本曾尝试自定义 `guest_xxx` / `user_xxx` 字符串作为会话 ID，
+  但 Dify 强制要求 UUID 格式，自定义字符串会被拒绝；因此改为让 Dify 全权管理
+- **效果**: 用户在聊天面板内的对话历史由 Dify 侧维护；如需开启新会话，
+  用户可在聊天面板手动切换
 
 #### 用户信息同步
 - **登录/注册**: 用户登录或注册成功后，自动同步姓名、邮箱到客服系统
@@ -325,33 +330,39 @@ npm run build
   2. 禁止拖拽弹窗 (`draggable: false`)
   3. 滚动时自动复位弹窗位置到右下角
 
-### FAQ 知识库
-知识库文件位于 `docs/FAQ.md`，包含中英双语问答，覆盖以下板块：
-- 商品材质与保养
-- 容量规格
+### FAQ 知识库（V2.0 拆分）
+知识库按检索特点拆分为两个独立文件，便于在 Dify 中分别配置检索参数：
+
+| 知识库 | 文件 | 内容范围 | Top K | Rerank |
+|--------|------|---------|-------|--------|
+| Product KB | `docs/Product-FAQ.md` | 材质/系列/SKU/场景映射/类别对比/保养 | 3 | OFF |
+| Policy KB | `docs/Policy-FAQ.md` | 退换货/物流/支付/账户/批发/人工客服 | 5 | ON |
+
+合计 **88 条 Q&A**（中英双语对称），覆盖：
+- 产品材质与保养（316 不锈钢 / 陶瓷 / 洗碗机 / 热饮 / 碳酸 / 冷藏）
+- 8 个产品系列与 16 个 SKU（表格格式）
+- 系列风格特点与场景推荐
 - 跨境物流配送
-- 售后退换货
-- 支付方式
-- 订单查询
-- 批量批发采购
-- 账户操作
+- 7 天破损售后与退换货流程
+- 支付方式与订单管理
+- 批量批发采购（含 wholesale@ticore.com 专线）
+- 账户操作与人工客服联系方式
+- AI 权限边界声明（无权直接批准退款）
 
 ### 配置说明
 客服助手配置在 `index.html` 中：
 
 ```javascript
 window.difyChatbotConfig = {
-  token: 'JFqg73kRLwyX9rcf',       // Dify 应用 token
-  baseUrl: 'http://localhost',     // Dify 服务地址
+  token: 'yoZzy1aiyxLjv7qd',       // Dify 应用 token
+  baseUrl: 'https://udify.app',     // Dify Cloud 服务地址
   inputs: {
-    page_url: window.location.href,     // 页面来源
-    page_path: window.location.pathname,
-    page_title: document.title,
-    language: getPageLanguage()         // 页面语言（双语适配）
+    language: navigator.language || 'en',  // 用户浏览器语言
+    page_url: window.location.href,         // 当前页面 URL
+    page_title: document.title              // 当前页面标题
   },
-  systemVariables: {
-    conversation_id: getConversationId() // 对话记忆持久化
-  },
+  // 不传 systemVariables.conversation_id —— Dify 要求 UUID 格式，自定义字符串会被拒绝
+  // 由 Dify SDK 自动生成与管理会话 ID
   userVariables: {
     name: 'Guest',
     email: '',
@@ -363,12 +374,14 @@ window.difyChatbotConfig = {
 ```
 
 ### 样式自定义
-客服弹窗采用 Apple 风格设计：
-- 按钮颜色: `#0071e3`（网站主题色）
+客服弹窗采用品牌色设计：
+- 按钮颜色: `#1C64F2`（品牌蓝）
 - 按钮圆角: `9999px`（圆形设计）
-- 弹窗圆角: `16px`（Apple 风格）
+- 悬停效果: `transform: scale(1.05)`（放大 5%）
+- 弹窗尺寸: `24rem × 40rem`（PC 端）
+- 弹窗圆角: `16px`
+- 移动端: `≤640px` 时全屏（`100vw × 100vh`，无圆角）
 - 固定定位: `position: fixed !important`，`z-index: 9999`
-- 悬停动画效果
 
 ### 事件监听
 - `dify:ready`: SDK加载完成
@@ -473,7 +486,7 @@ window.difyChatbotConfig = {
 ```
 用户浏览器 → Nginx(80/443) → Vue 前端(SPA)
                           → Express 后端(5000) → MySQL 数据库
-                          → Dify 客服服务(8080)
+                          → Dify Cloud(udify.app) 客服服务
 ```
 
 ### 方式一：一键脚本部署（推荐 Ubuntu 服务器）
@@ -582,16 +595,22 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 ```
 
 #### 第八步：配置 Dify 客服
-```bash
-# ⚠️ Dify 不支持子路径部署，必须使用独立子域名
-# 1. DNS 解析：将 dify.yourdomain.com A 记录指向服务器 IP
-# 2. Nginx 已在 deploy/nginx.conf 中配置 dify.yourdomain.com 反向代理
-# 3. 配置 SSL 证书：
-sudo certbot --nginx -d dify.yourdomain.com
+本项目使用 **Dify Cloud**（https://udify.app）托管客服助手，
+无需在服务器部署 Dify Docker，前端通过 `index.html` 直连 Dify Cloud。
 
-# 4. 修改 index.html 中的 Dify 配置：
-#    baseUrl: 'https://dify.yourdomain.com'
-#    src: 'https://dify.yourdomain.com/embed.min.js'
+```bash
+# 客服配置已在 index.html 中完成：
+#   token:    'yoZzy1aiyxLjv7qd'
+#   baseUrl:  'https://udify.app'
+#   src:      'https://udify.app/embed.min.js'
+#
+# 部署 dist/ 后，访问 https://yourdomain.com
+# 右下角将出现品牌蓝(#1C64F2) 聊天气泡按钮，点击即可发起对话。
+#
+# 如需更换 Dify 应用：
+#   1. 在 https://udify.app 后台创建新应用并获取 token
+#   2. 修改 index.html 中的 token、baseUrl、embed.min.js 的 id 三处
+#   3. 重新 npm run build 并部署
 ```
 
 ### 常用运维命令

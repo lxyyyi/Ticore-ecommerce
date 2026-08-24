@@ -32,39 +32,39 @@
               <h3 class="nav-title">Account</h3>
               <ul class="nav-list">
                 <li>
-                  <router-link to="/account/profile" class="nav-item" :class="{ active: activeNav === 'profile' }" @click="activeNav = 'profile'">
+                  <button type="button" class="nav-item" :class="{ active: activeNav === 'profile' }" @click="onNavClick('profile')">
                     <svg viewBox="0 0 24 24" width="18" height="18" class="nav-icon">
                       <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                     </svg>
                     <span>Profile</span>
-                  </router-link>
+                  </button>
                 </li>
                 <li>
-                  <router-link to="/account/orders" class="nav-item" :class="{ active: activeNav === 'orders' }" @click="activeNav = 'orders'">
+                  <button type="button" class="nav-item" :class="{ active: activeNav === 'orders' }" @click="onNavClick('orders')">
                     <svg viewBox="0 0 24 24" width="18" height="18" class="nav-icon">
                       <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
                     </svg>
                     <span>Orders</span>
-                  </router-link>
+                  </button>
                 </li>
                 <li>
-                  <a href="#" class="nav-item" :class="{ active: activeNav === 'addresses' }" @click.prevent="toggleSection('addresses')">
+                  <button type="button" class="nav-item" :class="{ active: activeNav === 'addresses' }" @click="onNavClick('addresses')">
                     <svg viewBox="0 0 24 24" width="18" height="18" class="nav-icon">
                       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
                     </svg>
                     <span>Addresses</span>
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#" class="nav-item" :class="{ active: activeNav === 'password' }" @click.prevent="toggleSection('password')">
+                  <button type="button" class="nav-item" :class="{ active: activeNav === 'password' }" @click="onNavClick('password')">
                     <svg viewBox="0 0 24 24" width="18" height="18" class="nav-icon">
                       <path d="M12 17c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2s-2 .9-2 2v6c0 1.1.9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM8.9 6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H8.9V6z"/>
                     </svg>
                     <span>Password</span>
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <button class="nav-item logout-btn" @click="logout">
+                  <button type="button" class="nav-item logout-btn" @click="logout">
                     <svg viewBox="0 0 24 24" width="18" height="18" class="nav-icon">
                       <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5z"/>
                       <path d="M4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
@@ -79,8 +79,8 @@
         
         <!-- 主内容区域 -->
         <div class="profile-main">
-          <!-- 个人资料部分 -->
-          <div class="profile-section fade-in" :style="{ animationDelay: '0.3s' }">
+          <!-- Profile个人资料 -->
+          <div class="profile-section fade-in" v-if="activeNav === 'profile'">
             <h2 class="section-title">Profile</h2>
             <div class="profile-form">
               <form @submit.prevent="updateProfile">
@@ -109,8 +109,8 @@
             </div>
           </div>
           
-          <!-- 订单统计部分 -->
-          <div class="profile-section fade-in" :style="{ animationDelay: '0.4s' }">
+          <!-- Order Statistics -->
+          <div class="profile-section fade-in" v-if="activeNav === 'profile'">
             <h2 class="section-title">Order Statistics</h2>
             <div class="stats-grid">
               <div class="stat-card hover-lift">
@@ -149,31 +149,47 @@
             </div>
           </div>
           
-          <!-- 地址簿部分 -->
-          <div class="profile-section fade-in" v-if="showSections.addresses" :style="{ animationDelay: '0.5s' }">
+          <!-- 订单 Orders -->
+          <div class="profile-section fade-in" v-if="activeNav === 'orders'">
+            <h2 class="section-title">My Orders</h2>
+            <Orders :embedded="true" />
+          </div>
+          
+          <!-- 地址簿 Address Book -->
+          <div class="profile-section fade-in" v-if="activeNav === 'addresses'">
             <h2 class="section-title">Address Book</h2>
-            <div class="addresses-list">
-              <div class="address-card hover-lift" v-for="(address, index) in addresses" :key="index">
+            <!-- No saved addresses message -->
+            <div class="empty-addresses" v-if="addresses.length === 0">
+              <svg viewBox="0 0 24 24" width="48" height="48" class="empty-icon">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+              </svg>
+              <h3>No saved addresses</h3>
+              <p>Add a shipping address to make checkout faster</p>
+            </div>
+            <!-- Address list (only when addresses exist) -->
+            <div class="addresses-list" v-if="addresses.length > 0">
+              <div class="address-card hover-lift" v-for="(address, idx) in addresses" :key="address.id || idx">
                 <div class="address-header">
                   <h3 class="address-name">{{ address.name }}</h3>
                   <div class="address-actions">
-                    <button class="secondary-btn" @click="editAddress(index)">Edit</button>
-                    <button class="danger-btn" @click="deleteAddress(index)">Delete</button>
+                    <button class="secondary-btn" @click="editAddress(idx)">Edit</button>
+                    <button class="danger-btn" @click="deleteAddress(idx)">Delete</button>
                   </div>
                 </div>
                 <p class="address-details">{{ address.street }}</p>
-                <p class="address-details">{{ address.city }}, {{ address.state }} {{ address.postalCode }}</p>
+                <p class="address-details">{{ address.city }}{{ address.state ? ', ' + address.state : '' }} {{ address.postalCode }}</p>
                 <p class="address-details">{{ address.country }}</p>
-                <p class="address-details">{{ address.phone }}</p>
+                <p class="address-details" v-if="address.phone">{{ address.phone }}</p>
               </div>
-              <div class="add-address-card">
-                <button class="add-address-btn" @click="showAddAddressForm = !showAddAddressForm">
-                  <svg viewBox="0 0 24 24" width="24" height="24" class="add-icon">
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                  </svg>
-                  <span>Add New Address</span>
-                </button>
-              </div>
+            </div>
+            <!-- Add New Address button (always visible) -->
+            <div class="add-address-card" v-if="!showAddAddressForm">
+              <button class="add-address-btn" @click="openAddAddressForm">
+                <svg viewBox="0 0 24 24" width="24" height="24" class="add-icon">
+                  <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Add New Address</span>
+              </button>
             </div>
             
             <!-- 添加/编辑地址表单 -->
@@ -213,17 +229,19 @@
                   <input type="tel" v-model="newAddress.phone" placeholder="Phone number" class="form-input">
                 </div>
                 <div class="form-actions">
-                  <button type="button" class="secondary-btn" @click="showAddAddressForm = false">Cancel</button>
+                  <button type="button" class="secondary-btn" @click="cancelAddressForm">Cancel</button>
                   <button type="submit" class="primary-btn">Save Address</button>
                 </div>
               </form>
             </div>
           </div>
           
-          <!-- 修改密码部分 -->
-          <div class="profile-section fade-in" v-if="showSections.password" :style="{ animationDelay: '0.5s' }">
+          <!-- 修改密码 Change Password -->
+          <div class="profile-section fade-in" v-if="activeNav === 'password'">
             <h2 class="section-title">Change Password</h2>
             <div class="password-form">
+              <div v-if="passwordError" class="alert alert-error">{{ passwordError }}</div>
+              <div v-if="passwordSuccess" class="alert alert-success">{{ passwordSuccess }}</div>
               <form @submit.prevent="changePassword">
                 <div class="form-group">
                   <label class="form-label">Current Password</label>
@@ -251,21 +269,20 @@
 
 <script>
 import request from '../api/config';
+import Orders from './Orders.vue';
 
 export default {
   name: 'Profile',
+  components: {
+    Orders
+  },
   data() {
     return {
       user: {
         firstName: '',
         lastName: '',
         email: '',
-        phone: '',
-        address: '',
-        city: '',
-        state: '',
-        postalCode: '',
-        country: ''
+        phone: ''
       },
       orderStats: {
         totalOrders: 0,
@@ -274,10 +291,6 @@ export default {
       },
       addresses: [],
       activeNav: 'profile',
-      showSections: {
-        addresses: false,
-        password: false
-      },
       showAddAddressForm: false,
       editingAddressIndex: -1,
       newAddress: {
@@ -293,235 +306,249 @@ export default {
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
-      }
+      },
+      passwordError: '',
+      passwordSuccess: ''
     }
   },
   mounted() {
-    // 并行加载所有数据，提高性能
-    Promise.all([
-      this.loadUserProfile(),
-      this.loadOrderStats(),
-      this.loadAddresses()
-    ]).then(() => {
-      console.log('All profile data loaded successfully')
-    }).catch(error => {
-      console.error('Error loading profile data:', error)
-    })
+    const token = localStorage.getItem('token');
+    if (!token) {
+      this.$router.push('/account/login');
+      return;
+    }
+
+    // Pick tab based on route path first, then fall back to hash
+    if (this.$route.path === '/account/orders') {
+      this.activeNav = 'orders';
+    } else {
+      const hash = this.$route.hash.replace('#', '');
+      if (['addresses', 'password'].includes(hash)) {
+        this.activeNav = hash;
+      } else {
+        this.activeNav = 'profile';
+      }
+    }
+
+    // Load all data
+    this.loadUserProfile();
+    this.loadOrderStats();
+    this.loadAddresses();
+  },
+  watch: {
+    '$route.path'(newPath) {
+      // Sync tab when navigating directly to /account/orders vs /account/profile
+      if (newPath === '/account/orders') {
+        this.activeNav = 'orders';
+      } else if (newPath === '/account/profile') {
+        const hash = this.$route.hash.replace('#', '');
+        if (['orders', 'addresses', 'password'].includes(hash)) {
+          this.activeNav = hash;
+        } else {
+          this.activeNav = 'profile';
+        }
+      }
+    },
+    '$route.hash'(newHash) {
+      const tab = newHash.replace('#', '');
+      if (['orders', 'addresses', 'password'].includes(tab) && this.activeNav !== tab) {
+        this.activeNav = tab;
+      }
+    }
   },
   methods: {
+    onNavClick(tab) {
+      this.activeNav = tab;
+      if (tab === 'orders') {
+        // Orders tab uses dedicated route for UI consistency
+        this.$router.replace({ path: '/account/orders' }).catch(() => {});
+      } else {
+        // Profile / Addresses / Password tabs live on /account/profile with hash
+        const hash = (tab === 'profile') ? '' : ('#' + tab);
+        this.$router.replace({ path: '/account/profile', hash }).catch(() => {});
+      }
+    },
+
     async loadUserProfile() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        this.$router.push('/account/login');
+        return;
+      }
       try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await request('/api/users/profile', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          const data = await response.json()
-          this.user = data
-        } else {
-          // 使用本地数据作为备份
+        const response = await request('/api/users/profile');
+        if (response.ok) {
+          const data = await response.json();
           this.user = {
-            firstName: 'John',
-            lastName: 'Doe',
-            email: 'john.doe@example.com',
-            phone: '+65 1234 5678',
-            address: '123 Orchard Road',
-            city: 'Singapore',
-            state: '',
-            postalCode: '238896',
-            country: 'Singapore'
-          }
+            firstName: data.name ? data.name.split(' ')[0] : (data.firstName || ''),
+            lastName: data.name ? data.name.split(' ').slice(1).join(' ') : (data.lastName || ''),
+            email: data.email || '',
+            phone: data.phone || ''
+          };
+        } else if (response.status === 401) {
+          // Token invalid or expired
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          this.$router.push('/account/login');
         }
       } catch (error) {
-        console.error('Error loading user profile:', error)
-        // 使用本地数据作为备份
-        this.user = {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'john.doe@example.com',
-          phone: '+65 1234 5678',
-          address: '123 Orchard Road',
-          city: 'Singapore',
-          state: '',
-          postalCode: '238896',
-          country: 'Singapore'
-        }
+        console.error('Error loading user profile:', error);
       }
     },
+
     async loadOrderStats() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
       try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await request('/api/users/order-stats', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          const data = await response.json()
-          this.orderStats = data
-        } else {
-          // 使用本地数据作为备份
-          this.orderStats = {
-            totalOrders: 3,
-            pendingOrders: 1,
-            totalSpent: '125.97'
-          }
+        const response = await request('/api/users/order-stats');
+        if (response.ok) {
+          const data = await response.json();
+          this.orderStats = data;
         }
       } catch (error) {
-        console.error('Error loading order stats:', error)
-        // 使用本地数据作为备份
-        this.orderStats = {
-          totalOrders: 3,
-          pendingOrders: 1,
-          totalSpent: '125.97'
-        }
+        console.error('Error loading order stats:', error);
       }
     },
+
     async loadAddresses() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
       try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await request('/api/users/addresses', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          const data = await response.json()
-          this.addresses = data
-        } else {
-          // 使用本地数据作为备份
-          this.addresses = [
-            {
-              name: 'Home',
-              street: '123 Orchard Road',
-              city: 'Singapore',
-              state: '',
-              postalCode: '238896',
-              country: 'Singapore',
-              phone: '+65 1234 5678'
-            },
-            {
-              name: 'Work',
-              street: '456 Raffles Place',
-              city: 'Singapore',
-              state: '',
-              postalCode: '048619',
-              country: 'Singapore',
-              phone: '+65 8765 4321'
-            }
-          ]
+        const response = await request('/api/users/addresses');
+        if (response.ok) {
+          const data = await response.json();
+          this.addresses = data || [];
         }
       } catch (error) {
-        console.error('Error loading addresses:', error)
-        // 使用本地数据作为备份
-        this.addresses = [
-          {
-            name: 'Home',
-            street: '123 Orchard Road',
-            city: 'Singapore',
-            state: '',
-            postalCode: '238896',
-            country: 'Singapore',
-            phone: '+65 1234 5678'
-          },
-          {
-            name: 'Work',
-            street: '456 Raffles Place',
-            city: 'Singapore',
-            state: '',
-            postalCode: '048619',
-            country: 'Singapore',
-            phone: '+65 8765 4321'
-          }
-        ]
+        console.error('Error loading addresses:', error);
       }
     },
+
     async updateProfile() {
       try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await request('/api/users/profile', {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(this.user)
-          })
-          const data = await response.json()
-          alert('Profile updated successfully!')
+        const token = localStorage.getItem('token');
+        if (!token) {
+          alert('Please login first');
+          return;
+        }
+
+        const payload = {
+          name: `${this.user.firstName} ${this.user.lastName}`.trim(),
+          phone: this.user.phone
+        };
+
+        const response = await request('/api/users/profile', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          alert('Profile updated successfully!');
         } else {
-          alert('Profile updated successfully!')
+          const data = await response.json().catch(() => ({}));
+          alert(data.error || 'Failed to update profile');
         }
       } catch (error) {
-        console.error('Error updating profile:', error)
-        alert('Failed to update profile. Please try again.')
+        console.error('Error updating profile:', error);
+        alert('Network error. Please try again.');
       }
     },
+
     async changePassword() {
+      this.passwordError = '';
+      this.passwordSuccess = '';
+
+      console.log('changePassword called, form:', { ...this.passwordForm })
+
+      // 前端校验
+      if (!this.passwordForm.currentPassword) {
+        this.passwordError = '请输入当前密码';
+        console.log('Validation failed: current password empty')
+        return;
+      }
+      if (!this.passwordForm.newPassword) {
+        this.passwordError = '请输入新密码';
+        console.log('Validation failed: new password empty')
+        return;
+      }
+      if (this.passwordForm.newPassword.length < 6) {
+        this.passwordError = '新密码至少6位字符';
+        console.log('Validation failed: new password too short')
+        return;
+      }
       if (this.passwordForm.newPassword !== this.passwordForm.confirmPassword) {
-        alert('New password and confirm password do not match!')
+        this.passwordError = '两次输入新密码不相同';
+        console.log('Validation failed: passwords do not match')
+        return;
+      }
+      if (this.passwordForm.currentPassword === this.passwordForm.newPassword) {
+        this.passwordError = '新密码不能与旧密码一致';
+        console.log('Validation failed: same password')
+        return;
+      }
+
+      console.log('Validation passed, sending request...')
+
+      try {
+        const response = await request('/api/users/change-password', {
+          method: 'PUT',
+          body: JSON.stringify({
+            oldPassword: this.passwordForm.currentPassword,
+            newPassword: this.passwordForm.newPassword
+          })
+        });
+
+        console.log('Response status:', response.status, 'ok:', response.ok)
+
+        if (response.ok) {
+          const data = await response.json().catch(() => ({}));
+          console.log('Success data:', data)
+          this.passwordSuccess = data.message || 'Password changed successfully!';
+          this.passwordForm = {
+            currentPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+          };
+        } else {
+          const data = await response.json().catch(() => ({}));
+          console.log('Error data:', data)
+          this.passwordError = data.error || 'Failed to change password';
+        }
+      } catch (error) {
+        console.error('Error changing password:', error);
+        this.passwordError = 'Network error. Please try again.';
+      }
+    },
+
+    editAddress(index) {
+      console.log('editAddress called, index:', index, 'addresses length:', this.addresses.length)
+      const address = this.addresses[index]
+      if (!address) {
+        console.warn('Address not found at index:', index)
         return
       }
-      
-      try {
-        const token = localStorage.getItem('token')
-        if (token) {
-          const response = await request('/api/users/change-password', {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              currentPassword: this.passwordForm.currentPassword,
-              newPassword: this.passwordForm.newPassword
-            })
-          })
-          const data = await response.json()
-          alert('Password changed successfully!')
-          this.passwordForm = {
-            currentPassword: '',
-            newPassword: '',
-            confirmPassword: ''
-          }
-          this.showPasswordSection = false
-        } else {
-          alert('Password changed successfully!')
-          this.passwordForm = {
-            currentPassword: '',
-            newPassword: '',
-            confirmPassword: ''
-          }
-          this.showPasswordSection = false
-        }
-      } catch (error) {
-        console.error('Error changing password:', error)
-        alert('Failed to change password. Please try again.')
-      }
-    },
-    editAddress(index) {
       this.editingAddressIndex = index
-      this.newAddress = { ...this.addresses[index] }
+      this.newAddress = {
+        id: address.id,
+        name: address.name || '',
+        street: address.street || '',
+        city: address.city || '',
+        state: address.state || '',
+        postalCode: address.postalCode || '',
+        country: address.country || '',
+        phone: address.phone || ''
+      }
       this.showAddAddressForm = true
+      this.$nextTick(() => {
+        const form = document.querySelector('.address-form')
+        if (form) {
+          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        }
+      })
     },
-    deleteAddress(index) {
-      if (confirm('Are you sure you want to delete this address?')) {
-        this.addresses.splice(index, 1)
-        // 这里可以添加删除地址的API调用
-      }
-    },
-    saveAddress() {
-      if (this.editingAddressIndex === -1) {
-        // 添加新地址
-        this.addresses.push({ ...this.newAddress })
-      } else {
-        // 编辑现有地址
-        this.addresses[this.editingAddressIndex] = { ...this.newAddress }
-      }
-      // 这里可以添加保存地址的API调用
-      this.showAddAddressForm = false
-      this.editingAddressIndex = -1
+
+    openAddAddressForm() {
+      this.editingAddressIndex = -1;
       this.newAddress = {
         name: '',
         street: '',
@@ -530,574 +557,659 @@ export default {
         postalCode: '',
         country: '',
         phone: ''
+      };
+      this.showAddAddressForm = true;
+    },
+
+    cancelAddressForm() {
+      this.showAddAddressForm = false;
+      this.editingAddressIndex = -1;
+      this.newAddress = {
+        name: '',
+        street: '',
+        city: '',
+        state: '',
+        postalCode: '',
+        country: '',
+        phone: ''
+      };
+    },
+
+    async deleteAddress(index) {
+      if (!confirm('Are you sure you want to delete this address?')) return;
+
+      const address = this.addresses[index];
+      if (!address) return;
+
+      try {
+        if (address.id) {
+          const response = await request(`/api/users/addresses/${address.id}`, {
+            method: 'DELETE'
+          });
+          if (response.ok) {
+            const data = await response.json().catch(() => null);
+            this.addresses = data || this.addresses.filter((_, i) => i !== index);
+          } else {
+            // 降级：本地删除
+            this.addresses.splice(index, 1);
+          }
+        } else {
+          this.addresses.splice(index, 1);
+        }
+      } catch (error) {
+        console.error('Error deleting address:', error);
+        // 降级：本地删除
+        this.addresses.splice(index, 1);
       }
     },
-    logout() {
-      localStorage.removeItem('token')
-      this.$router.push('/account/login')
+
+    async saveAddress() {
+      // 前端校验
+      if (!this.newAddress.name || !this.newAddress.street || !this.newAddress.city || !this.newAddress.country) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      try {
+        if (this.editingAddressIndex === -1) {
+          // 添加新地址
+          const response = await request('/api/users/addresses', {
+            method: 'POST',
+            body: JSON.stringify(this.newAddress)
+          });
+          if (response.ok) {
+            const data = await response.json();
+            this.addresses = data || [];
+          } else {
+            // 降级
+            this.addresses.push({ ...this.newAddress, id: Date.now() });
+          }
+        } else {
+          // 编辑现有地址
+          const address = this.addresses[this.editingAddressIndex];
+          const addrId = address?.id;
+          if (addrId) {
+            const response = await request(`/api/users/addresses/${addrId}`, {
+              method: 'PUT',
+              body: JSON.stringify(this.newAddress)
+            });
+            if (response.ok) {
+              const data = await response.json();
+              this.addresses = data || [];
+            } else {
+              // 降级
+              this.addresses[this.editingAddressIndex] = { ...this.newAddress };
+            }
+          } else {
+            // 无ID，本地更新
+            this.addresses[this.editingAddressIndex] = { ...this.newAddress };
+          }
+        }
+      } catch (error) {
+        console.error('Error saving address:', error);
+        // 降级：本地操作
+        if (this.editingAddressIndex === -1) {
+          this.addresses.push({ ...this.newAddress, id: Date.now() });
+        } else {
+          this.addresses[this.editingAddressIndex] = { ...this.newAddress };
+        }
+      }
+
+      this.cancelAddressForm();
     },
-    /**
-     * 切换部分显示状态
-     * @param {string} section - 部分名称
-     */
-    toggleSection(section) {
-      this.showSections[section] = !this.showSections[section]
-      this.activeNav = this.showSections[section] ? section : 'profile'
+
+    logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.dispatchEvent(new CustomEvent('user-logout'));
+      this.$router.push('/account/login');
     }
   }
 }
 </script>
 
 <style scoped>
-/* 全局样式 */
 .profile {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #f5f5f7;
   min-height: 100vh;
+  background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
 }
 
-/* 顶部导航栏 */
 .profile-header {
-  background: white;
-  padding: 60px 0 40px;
-  border-bottom: 1px solid #d2d2d7;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: white;
+  padding: 60px 0 50px;
+  text-align: center;
 }
 
 .page-title {
-  text-align: center;
-  font-size: 3rem;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #1d1d1f;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
 }
 
 .page-subtitle {
-  text-align: center;
-  font-size: 1.2rem;
-  color: #6e6e73;
-  margin: 0;
+  font-size: 1.1rem;
+  opacity: 0.9;
 }
 
-/* 主要内容 */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
 .profile-content {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 40px;
-  padding: 40px 0;
-  align-items: start;
+  grid-template-columns: 280px 1fr;
+  gap: 30px;
+  margin-top: -40px;
+  padding-bottom: 60px;
 }
 
-/* 侧边导航 */
+/* 侧边栏 */
 .profile-sidebar {
   background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 30px 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
   position: sticky;
-  top: 40px;
+  top: 100px;
+  height: fit-content;
 }
 
-/* 用户信息 */
-.user-info {
-  padding: 32px;
-  border-bottom: 1px solid #f0f0f0;
+.profile-menu {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.user-info {
+  text-align: center;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #eee;
 }
 
 .user-avatar {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 50%;
-  background: #f5f5f7;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  margin: 0 auto 15px;
 }
 
 .avatar-icon {
-  color: #6e6e73;
-}
-
-.user-details {
-  flex: 1;
+  fill: white;
 }
 
 .user-name {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #1d1d1f;
-  margin: 0 0 4px;
+  color: #1a1a2e;
+  margin-bottom: 4px;
 }
 
 .user-email {
-  color: #6e6e73;
-  font-size: 0.95rem;
-  margin: 0;
+  font-size: 0.85rem;
+  color: #888;
 }
 
-/* 导航菜单 */
 .account-nav {
-  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .nav-title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #86868b;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 0 32px 12px;
-  margin: 0;
+  letter-spacing: 1.5px;
+  color: #aaa;
+  margin-bottom: 10px;
 }
 
 .nav-list {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 32px;
-  text-decoration: none;
-  color: #6e6e73;
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
   transition: all 0.3s ease;
+  color: #555;
+  text-decoration: none;
+  font-size: 0.95rem;
   border: none;
   background: none;
   width: 100%;
   text-align: left;
-  font-size: 1rem;
-  cursor: pointer;
+  font-family: inherit;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
 }
 
 .nav-item:hover {
-  background: #f5f5f7;
-  color: #1d1d1f;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  color: #667eea;
+  transform: translateX(5px);
 }
 
 .nav-item.active {
-  background: #f0f0f0;
-  color: #1d1d1f;
-  font-weight: 500;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.nav-item.active:hover {
+  transform: translateX(0);
 }
 
 .nav-icon {
   fill: currentColor;
-  flex-shrink: 0;
 }
 
 .logout-btn {
-  color: #ff453a;
-  margin-top: 20px;
+  margin-top: 10px;
+  color: #e74c3c;
 }
 
 .logout-btn:hover {
-  background: #fff2f0;
-  color: #ff3b30;
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
 }
 
-/* 主内容区域 */
+/* 主内容 */
 .profile-main {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 30px;
 }
 
-/* 内容部分 */
 .profile-section {
   background: white;
-  border-radius: 12px;
-  padding: 40px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 35px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 }
 
 .section-title {
   font-size: 1.5rem;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin: 0 0 32px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
 }
 
-/* 表单样式 */
-.profile-form {
-  width: 100%;
+/* 表单 */
+.profile-form,
+.password-form {
+  max-width: 600px;
 }
 
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 20px;
 }
 
 .form-group {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .form-label {
   display: block;
-  margin-bottom: 8px;
+  font-size: 0.9rem;
   font-weight: 500;
-  color: #1d1d1f;
-  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 8px;
 }
 
 .form-input {
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid #d2d2d7;
-  border-radius: 8px;
-  font-size: 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
-  background: white;
+  background: #fafafa;
+  box-sizing: border-box;
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #0071e3;
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
 .form-input.disabled {
-  background: #f5f5f7;
+  background: #f5f5f5;
+  color: #999;
   cursor: not-allowed;
-  color: #6e6e73;
 }
 
-/* 按钮样式 */
 .form-actions {
   display: flex;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 15px;
+  margin-top: 25px;
 }
 
 .primary-btn {
-  padding: 12px 24px;
-  background: #0071e3;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 1rem;
+  padding: 12px 35px;
+  border-radius: 10px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
 }
 
 .primary-btn:hover {
-  background: #0066cc;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
 }
 
 .secondary-btn {
-  padding: 8px 16px;
-  background: white;
-  color: #1d1d1f;
-  border: 1px solid #d2d2d7;
-  border-radius: 8px;
+  background: #f0f0f0;
+  color: #555;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  min-height: 44px;
+  min-width: 44px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
 }
 
 .secondary-btn:hover {
-  background: #f5f5f7;
-  border-color: #b3b3b3;
+  background: #e0e0e0;
 }
 
 .danger-btn {
-  padding: 8px 16px;
-  background: white;
-  color: #ff453a;
-  border: 1px solid #ff453a;
-  border-radius: 8px;
+  background: #fee;
+  color: #e74c3c;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  min-height: 44px;
+  min-width: 44px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
 }
 
 .danger-btn:hover {
-  background: #fff2f0;
-  border-color: #ff3b30;
+  background: #e74c3c;
+  color: white;
 }
 
-/* 订单统计 */
+/* 统计卡片 */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 20px;
 }
 
 .stat-card {
-  background: #f5f5f7;
-  border-radius: 12px;
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+  border-radius: 14px;
+  padding: 25px;
+  text-align: center;
   transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
 }
 
 .stat-icon {
   width: 48px;
   height: 48px;
-  background: #1d1d1f;
-  color: white;
-  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  margin: 0 auto 15px;
 }
 
 .stat-icon svg {
   fill: white;
 }
 
-.stat-content {
-  flex: 1;
-}
-
 .stat-value {
-  font-size: 1.8rem;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 5px;
 }
 
 .stat-label {
-  color: #6e6e73;
-  margin: 4px 0 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  color: #888;
 }
 
 /* 地址簿 */
 .addresses-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
 }
 
 .address-card {
-  border: 1px solid #d2d2d7;
-  border-radius: 12px;
-  padding: 24px;
+  border: 2px solid #eee;
+  border-radius: 14px;
+  padding: 20px;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: visible;
+}
+
+.address-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
 }
 
 .address-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  gap: 12px;
 }
 
 .address-name {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #1d1d1f;
-  margin: 0;
+  color: #1a1a2e;
 }
 
 .address-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  flex-shrink: 0;
+  z-index: 2;
+  position: relative;
 }
 
 .address-details {
-  color: #6e6e73;
-  margin: 8px 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: 0.9rem;
+  color: #666;
+  margin: 3px 0;
+}
+
+.empty-addresses {
+  text-align: center;
+  padding: 50px 20px;
+  color: #888;
+  border-radius: 14px;
+  background: #fafafa;
+  margin-bottom: 20px;
+}
+
+.empty-addresses .empty-icon {
+  fill: #ccc;
+  margin-bottom: 12px;
+}
+
+.empty-addresses h3 {
+  font-size: 1.15rem;
+  color: #1a1a2e;
+  margin: 0 0 6px 0;
+  font-weight: 600;
+}
+
+.empty-addresses p {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .add-address-card {
-  border: 2px dashed #d2d2d7;
-  border-radius: 12px;
-  padding: 40px;
-  text-align: center;
+  border: 2px dashed #ccc;
+  border-radius: 14px;
+  padding: 20px;
   transition: all 0.3s ease;
 }
 
 .add-address-card:hover {
-  border-color: #0071e3;
-  background: #f0f7ff;
+  border-color: #667eea;
+  background: #fafaff;
 }
 
 .add-address-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
   background: none;
   border: none;
-  color: #0071e3;
+  font-size: 0.95rem;
+  color: #888;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 10px;
+  border-radius: 10px;
   transition: all 0.3s ease;
-  width: 100%;
 }
 
 .add-address-btn:hover {
-  color: #0066cc;
+  color: #667eea;
 }
 
 .add-icon {
-  fill: #0071e3;
+  fill: currentColor;
 }
 
-/* 地址表单 */
 .address-form {
-  margin-top: 32px;
-  padding-top: 32px;
-  border-top: 1px solid #f0f0f0;
+  margin-top: 25px;
+  padding: 25px;
+  background: #fafafa;
+  border-radius: 14px;
+  border: 1px solid #eee;
+  display: block;
+  position: relative;
+  z-index: 10;
 }
 
 .form-title {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #1d1d1f;
-  margin: 0 0 24px;
+  color: #1a1a2e;
+  margin-bottom: 20px;
 }
 
-/* 动画效果 */
+/* Alert styles */
+.alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+}
+
+.alert-error {
+  background: #fee;
+  color: #c0392b;
+  border: 1px solid #fcc;
+}
+
+.alert-success {
+  background: #efe;
+  color: #27ae60;
+  border: 1px solid #cfc;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .profile-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .profile-sidebar {
+    position: static;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .address-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* 动画 */
 .fade-in {
-  animation: fadeIn 0.6s ease forwards;
+  animation: fadeIn 0.5s ease-out forwards;
   opacity: 0;
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .hover-lift {
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* 响应式设计 */
-@media (max-width: 1024px) {
-  .profile-content {
-    grid-template-columns: 280px 1fr;
-    gap: 32px;
-  }
-  
-  .page-title {
-    font-size: 2.5rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .profile-header {
-    padding: 40px 0 30px;
-  }
-  
-  .page-title {
-    font-size: 2rem;
-  }
-  
-  .page-subtitle {
-    font-size: 1rem;
-  }
-  
-  .profile-content {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 30px 0;
-  }
-  
-  .profile-sidebar {
-    position: static;
-  }
-  
-  .profile-section {
-    padding: 32px;
-  }
-  
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  
-  .stats-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  
-  .form-actions {
-    flex-direction: column;
-  }
-  
-  .primary-btn,
-  .secondary-btn,
-  .danger-btn {
-    width: 100%;
-  }
-  
-  .user-info {
-    padding: 24px;
-  }
-  
-  .nav-item {
-    padding: 10px 24px;
-  }
-  
-  .add-address-card {
-    padding: 30px;
-  }
-}
-
-@media (max-width: 480px) {
-  .profile-header {
-    padding: 30px 0 20px;
-  }
-  
-  .page-title {
-    font-size: 1.8rem;
-  }
-  
-  .profile-section {
-    padding: 24px;
-  }
-  
-  .section-title {
-    font-size: 1.3rem;
-    margin-bottom: 24px;
-  }
-  
-  .user-info {
-    flex-direction: column;
-    text-align: center;
-    gap: 16px;
-  }
-  
-  .form-input {
-    padding: 10px 12px;
-  }
-  
-  .primary-btn {
-    padding: 10px 20px;
-  }
+  transform: translateY(-3px);
 }
 </style>

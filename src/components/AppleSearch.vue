@@ -626,16 +626,6 @@ export default {
     navigateToLink(link) {
       this.$router.push(link.url)
       this.closeSearch()
-    },
-
-    /**
-     * 键盘事件处理
-     * ESC键关闭搜索框
-     */
-    handleKeydown(e) {
-      if (e.key === 'Escape' && this.isOpen) {
-        this.closeSearch()
-      }
     }
   }
 }
